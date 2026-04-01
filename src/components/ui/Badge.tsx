@@ -22,9 +22,9 @@ export function Badge({ children, variant = 'default', className = '' }: BadgePr
     <span
       className={`
         inline-flex items-center gap-1
-        px-2 py-0.5
+        px-2.5 py-0.5
         rounded-[var(--radius-badge)]
-        text-[11px] font-medium
+        text-[13px] font-medium
         ${variantStyles[variant]}
         ${className}
       `}

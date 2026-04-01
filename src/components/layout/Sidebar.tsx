@@ -36,7 +36,7 @@ export function Sidebar({ open, onClose }: SidebarProps) {
           <div className="w-7 h-7 rounded-md bg-[var(--color-text-primary)] flex items-center justify-center group-hover:opacity-80 transition-opacity">
             <TrendingUp size={15} className="text-[var(--color-text-inverse)]" />
           </div>
-          <span className="text-[15px] font-semibold text-[var(--color-text-primary)] tracking-tight">
+          <span className="text-[17px] font-semibold text-[var(--color-text-primary)] tracking-tight">
             Zorvyn<span className="text-[var(--color-primary-500)]">Fi</span>
           </span>
         </Link>
@@ -51,7 +51,7 @@ export function Sidebar({ open, onClose }: SidebarProps) {
 
       {/* Navigation */}
       <nav className="flex-1 p-2 space-y-0.5">
-        <p className="px-3 pt-2 pb-1.5 text-[10px] font-medium uppercase tracking-widest text-[var(--color-text-muted)]">
+        <p className="px-3 pt-2 pb-1.5 text-[12px] font-medium uppercase tracking-widest text-[var(--color-text-muted)]">
           Menu
         </p>
         {navItems.map((item) => {
@@ -62,7 +62,7 @@ export function Sidebar({ open, onClose }: SidebarProps) {
               href={item.href}
               onClick={onClose}
               className={`
-                flex items-center gap-2.5 px-3 py-2 rounded-md text-[13px] font-medium
+                flex items-center gap-2.5 px-3 py-2 rounded-md text-[15px] font-medium
                 transition-colors duration-100
                 ${
                   isActive
@@ -80,7 +80,7 @@ export function Sidebar({ open, onClose }: SidebarProps) {
 
       {/* Footer */}
       <div className="p-3 border-t border-[var(--color-border)]">
-        <p className="text-[10px] text-[var(--color-text-muted)] text-center font-mono">
+        <p className="text-[12px] text-[var(--color-text-muted)] text-center font-mono">
           v0.1.0
         </p>
       </div>

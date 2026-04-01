@@ -9,7 +9,7 @@ export function Select({ label, options, className = '', ...props }: SelectProps
   return (
     <div className="flex flex-col gap-1.5">
       {label && (
-        <label className="text-[12px] font-medium text-[var(--color-text-secondary)]">
+        <label className="text-[14px] font-medium text-[var(--color-text-secondary)]">
           {label}
         </label>
       )}
@@ -20,7 +20,7 @@ export function Select({ label, options, className = '', ...props }: SelectProps
           rounded-[var(--radius-input)]
           bg-[var(--color-surface)]
           border border-[var(--color-border)]
-          text-[13px] text-[var(--color-text-primary)]
+          text-[15px] text-[var(--color-text-primary)]
           transition-colors duration-100
           focus:outline-none focus:ring-2 focus:ring-[var(--color-primary-500)]/20 focus:border-[var(--color-primary-500)]
           appearance-none

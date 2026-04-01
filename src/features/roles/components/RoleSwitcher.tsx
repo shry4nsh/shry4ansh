@@ -17,7 +17,7 @@ export function RoleSwitcher() {
         value={role}
         onChange={(e) => setRole(e.target.value as Role)}
         className="
-          text-[12px] font-medium
+          text-[14px] font-medium
           px-2.5 py-1.5
           min-w-[80px]
           rounded-md

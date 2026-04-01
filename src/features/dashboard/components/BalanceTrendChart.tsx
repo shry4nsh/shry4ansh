@@ -23,7 +23,7 @@ function CustomTooltip({ active, payload, label }: { active?: boolean; payload?:
   if (!active || !payload) return null;
 
   return (
-    <div className="bg-[var(--color-surface-elevated)] border border-[var(--color-border)] rounded-md p-2.5 text-[11px]">
+    <div className="bg-[var(--color-surface-elevated)] border border-[var(--color-border)] rounded-md p-2.5 text-[13px]">
       <p className="font-medium text-[var(--color-text-primary)] mb-1">
         {label ? getMonthLabel(label) : ''}
       </p>

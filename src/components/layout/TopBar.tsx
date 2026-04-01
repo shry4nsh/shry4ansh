@@ -32,7 +32,7 @@ export function TopBar({ onMenuClick }: TopBarProps) {
         >
           <Menu size={18} />
         </button>
-        <h1 className="text-[15px] font-semibold text-[var(--color-text-primary)] tracking-tight">
+        <h1 className="text-[17px] font-semibold text-[var(--color-text-primary)] tracking-tight">
           {title}
         </h1>
       </div>

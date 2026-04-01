@@ -31,7 +31,7 @@ function CustomTooltip({ active, payload }: { active?: boolean; payload?: Array<
   const data = payload[0].payload;
 
   return (
-    <div className="bg-[var(--color-surface-elevated)] border border-[var(--color-border)] rounded-md p-2.5 text-[11px]">
+    <div className="bg-[var(--color-surface-elevated)] border border-[var(--color-border)] rounded-md p-2.5 text-[13px]">
       <p className="font-medium text-[var(--color-text-primary)]">{data.category}</p>
       <p className="text-[var(--color-text-muted)] mt-0.5 tabular-nums font-mono">
         ₹{data.amount.toLocaleString('en-IN')} ({data.percentage.toFixed(1)}%)

@@ -60,7 +60,7 @@ export const SummaryCards = memo(function SummaryCards({ summary }: SummaryCards
         >
           <div className="flex items-start justify-between">
             <div>
-              <p className="text-[11px] font-medium text-[var(--color-text-muted)] uppercase tracking-wider mb-1.5">
+              <p className="text-[13px] font-medium text-[var(--color-text-muted)] uppercase tracking-wider mb-1.5">
                 {card.label}
               </p>
               <p className="text-2xl font-semibold text-[var(--color-text-primary)] tracking-tight tabular-nums">
@@ -76,7 +76,7 @@ export const SummaryCards = memo(function SummaryCards({ summary }: SummaryCards
                     )}
                     {Math.abs(Number(card.delta))}%
                   </Badge>
-                  <span className="text-[10px] text-[var(--color-text-muted)]">vs last month</span>
+                  <span className="text-[12px] text-[var(--color-text-muted)]">vs last month</span>
                 </div>
               )}
             </div>

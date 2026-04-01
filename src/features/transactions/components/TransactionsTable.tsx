@@ -99,36 +99,36 @@ export const TransactionsTable = memo(function TransactionsTable({
       {/* ── Fixed Header ─────────────────────────────────────────── */}
       <div
         className="grid items-center border-b border-[var(--color-border)] bg-[var(--color-surface-secondary)] px-4"
-        style={{ gridTemplateColumns: gridTemplate, height: '40px', minWidth: '700px' }}
+        style={{ gridTemplateColumns: gridTemplate, height: '44px', minWidth: '700px' }}
       >
         <button
           onClick={() => toggleSort('date')}
-          className="flex items-center gap-1 text-[10px] font-semibold text-[var(--color-text-muted)] uppercase tracking-wider hover:text-[var(--color-text-secondary)] transition-colors cursor-pointer"
+          className="flex items-center gap-1 text-[12px] font-semibold text-[var(--color-text-muted)] uppercase tracking-wider hover:text-[var(--color-text-secondary)] transition-colors cursor-pointer"
         >
           Date <SortIcon field="date" />
         </button>
 
-        <span className="text-[10px] font-semibold text-[var(--color-text-muted)] uppercase tracking-wider pl-2">
+        <span className="text-[12px] font-semibold text-[var(--color-text-muted)] uppercase tracking-wider pl-2">
           Description
         </span>
 
-        <span className="text-[10px] font-semibold text-[var(--color-text-muted)] uppercase tracking-wider">
+        <span className="text-[12px] font-semibold text-[var(--color-text-muted)] uppercase tracking-wider">
           Category
         </span>
 
-        <span className="text-[10px] font-semibold text-[var(--color-text-muted)] uppercase tracking-wider">
+        <span className="text-[12px] font-semibold text-[var(--color-text-muted)] uppercase tracking-wider">
           Type
         </span>
 
         <button
           onClick={() => toggleSort('amount')}
-          className="flex items-center justify-end gap-1 text-[10px] font-semibold text-[var(--color-text-muted)] uppercase tracking-wider hover:text-[var(--color-text-secondary)] transition-colors cursor-pointer"
+          className="flex items-center justify-end gap-1 text-[12px] font-semibold text-[var(--color-text-muted)] uppercase tracking-wider hover:text-[var(--color-text-secondary)] transition-colors cursor-pointer"
         >
           Amount <SortIcon field="amount" />
         </button>
 
         {isAdmin && (
-          <span className="text-[10px] font-semibold text-[var(--color-text-muted)] uppercase tracking-wider text-center">
+          <span className="text-[12px] font-semibold text-[var(--color-text-muted)] uppercase tracking-wider text-center">
             Actions
           </span>
         )}
@@ -164,17 +164,17 @@ export const TransactionsTable = memo(function TransactionsTable({
                 }}
               >
                 {/* Date */}
-                <span className="text-[12px] text-[var(--color-text-secondary)] whitespace-nowrap tabular-nums">
+                <span className="text-[14px] text-[var(--color-text-secondary)] whitespace-nowrap tabular-nums">
                   {formatDate(tx.date)}
                 </span>
 
                 {/* Description + Account — single line */}
                 <div className="pl-2 overflow-hidden flex items-center gap-1.5">
-                  <span className="text-[13px] font-medium text-[var(--color-text-primary)] truncate">
+                  <span className="text-[15px] font-medium text-[var(--color-text-primary)] truncate">
                     {tx.description}
                   </span>
                   {tx.account && (
-                    <span className="text-[10px] text-[var(--color-text-muted)] shrink-0">
+                    <span className="text-[12px] text-[var(--color-text-muted)] shrink-0">
                       · {tx.account}
                     </span>
                   )}
@@ -194,7 +194,7 @@ export const TransactionsTable = memo(function TransactionsTable({
 
                 {/* Amount */}
                 <span
-                  className={`text-[13px] font-semibold text-right whitespace-nowrap tabular-nums font-mono ${
+                  className={`text-[15px] font-semibold text-right whitespace-nowrap tabular-nums font-mono ${
                     tx.type === 'income'
                       ? 'text-[var(--color-success-500)]'
                       : 'text-[var(--color-danger-500)]'
@@ -225,7 +225,7 @@ export const TransactionsTable = memo(function TransactionsTable({
 
       {/* ── Footer ────────────────────────────────────────────────── */}
       <div className="px-4 py-2 border-t border-[var(--color-border)] bg-[var(--color-surface-secondary)] flex items-center justify-between">
-        <p className="text-[10px] text-[var(--color-text-muted)]">
+        <p className="text-[12px] text-[var(--color-text-muted)]">
           Rendering {Math.min(virtualizer.getVirtualItems().length, transactions.length)} of{' '}
           {transactions.length} rows (virtualized)
         </p>

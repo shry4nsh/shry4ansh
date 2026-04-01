@@ -35,7 +35,7 @@ export function CardHeader({ children, className = '' }: { children: React.React
 
 export function CardTitle({ children, className = '' }: { children: React.ReactNode; className?: string }) {
   return (
-    <h3 className={`text-[13px] font-medium text-[var(--color-text-secondary)] uppercase tracking-wider ${className}`}>
+    <h3 className={`text-[15px] font-medium text-[var(--color-text-secondary)] uppercase tracking-wider ${className}`}>
       {children}
     </h3>
   );
