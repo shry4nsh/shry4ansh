@@ -17,16 +17,24 @@ interface TransactionsTableProps {
   onEdit?: (tx: Transaction) => void;
 }
 
-const ROW_HEIGHT = 56; // pixels per row
+const ROW_HEIGHT = 48;
 
-/**
- * Virtualized transactions table — only renders rows visible in the viewport.
- *
- * Industry pattern: Financial data grids with 10k+ rows use windowing/virtualization
- * (react-virtual, react-window) to maintain smooth scrolling by only rendering visible rows.
- * This table is designed as a pure, controlled component that accepts `rows` as a prop,
- * making it easy to swap data sources (mock → API → WebSocket).
- */
+// Fixed column widths — shared between header and body for pixel-perfect alignment
+const COL = {
+  date: '110px',
+  description: '1fr',
+  category: '120px',
+  type: '90px',
+  amount: '130px',
+  actions: '70px',
+} as const;
+
+function getGridTemplate(isAdmin: boolean) {
+  const cols = [COL.date, COL.description, COL.category, COL.type, COL.amount];
+  if (isAdmin) cols.push(COL.actions);
+  return cols.join(' ');
+}
+
 export const TransactionsTable = memo(function TransactionsTable({
   transactions,
   onEdit,
@@ -37,6 +45,7 @@ export const TransactionsTable = memo(function TransactionsTable({
   const resetFilters = useAppStore((s) => s.resetFilters);
   const isAdmin = canEditTransactions(role);
   const parentRef = useRef<HTMLDivElement>(null);
+  const gridTemplate = getGridTemplate(isAdmin);
 
   const toggleSort = useCallback(
     (field: 'date' | 'amount') => {
@@ -52,22 +61,21 @@ export const TransactionsTable = memo(function TransactionsTable({
   const SortIcon = useCallback(
     ({ field }: { field: 'date' | 'amount' }) => {
       if (filters.sortBy !== field)
-        return <ArrowUpDown size={12} className="text-[var(--color-text-muted)]" />;
+        return <ArrowUpDown size={11} className="text-[var(--color-text-muted)]" />;
       return filters.sortDir === 'asc' ? (
-        <ArrowUp size={12} className="text-[var(--color-primary-600)]" />
+        <ArrowUp size={11} className="text-[var(--color-primary-500)]" />
       ) : (
-        <ArrowDown size={12} className="text-[var(--color-primary-600)]" />
+        <ArrowDown size={11} className="text-[var(--color-primary-500)]" />
       );
     },
     [filters.sortBy, filters.sortDir]
   );
 
-  // Virtualization — only renders visible rows
   const virtualizer = useVirtualizer({
     count: transactions.length,
     getScrollElement: () => parentRef.current,
     estimateSize: () => ROW_HEIGHT,
-    overscan: 10, // Pre-render 10 rows above/below viewport for smooth scrolling
+    overscan: 10,
   });
 
   if (transactions.length === 0) {
@@ -88,47 +96,45 @@ export const TransactionsTable = memo(function TransactionsTable({
 
   return (
     <Card noPadding className="overflow-hidden">
-      {/* Fixed table header */}
-      <div className="overflow-x-auto">
-        <table className="w-full text-sm">
-          <thead>
-            <tr className="border-b border-[var(--color-border)] bg-[var(--color-surface-secondary)]">
-              <th className="text-left px-5 py-3 w-[120px]">
-                <button
-                  onClick={() => toggleSort('date')}
-                  className="flex items-center gap-1.5 text-[10px] font-semibold text-[var(--color-text-muted)] uppercase tracking-wider hover:text-[var(--color-text-secondary)] transition-colors cursor-pointer"
-                >
-                  Date <SortIcon field="date" />
-                </button>
-              </th>
-              <th className="text-left px-5 py-3 text-[10px] font-semibold text-[var(--color-text-muted)] uppercase tracking-wider">
-                Description
-              </th>
-              <th className="text-left px-5 py-3 w-[130px] text-[10px] font-semibold text-[var(--color-text-muted)] uppercase tracking-wider">
-                Category
-              </th>
-              <th className="text-left px-5 py-3 w-[100px] text-[10px] font-semibold text-[var(--color-text-muted)] uppercase tracking-wider">
-                Type
-              </th>
-              <th className="text-right px-5 py-3 w-[130px]">
-                <button
-                  onClick={() => toggleSort('amount')}
-                  className="flex items-center gap-1.5 text-[10px] font-semibold text-[var(--color-text-muted)] uppercase tracking-wider hover:text-[var(--color-text-secondary)] transition-colors ml-auto cursor-pointer"
-                >
-                  Amount <SortIcon field="amount" />
-                </button>
-              </th>
-              {isAdmin && (
-                <th className="text-center px-5 py-3 w-[80px] text-[10px] font-semibold text-[var(--color-text-muted)] uppercase tracking-wider">
-                  Actions
-                </th>
-              )}
-            </tr>
-          </thead>
-        </table>
+      {/* ── Fixed Header ─────────────────────────────────────────── */}
+      <div
+        className="grid items-center border-b border-[var(--color-border)] bg-[var(--color-surface-secondary)] px-4"
+        style={{ gridTemplateColumns: gridTemplate, height: '40px', minWidth: '700px' }}
+      >
+        <button
+          onClick={() => toggleSort('date')}
+          className="flex items-center gap-1 text-[10px] font-semibold text-[var(--color-text-muted)] uppercase tracking-wider hover:text-[var(--color-text-secondary)] transition-colors cursor-pointer"
+        >
+          Date <SortIcon field="date" />
+        </button>
+
+        <span className="text-[10px] font-semibold text-[var(--color-text-muted)] uppercase tracking-wider pl-2">
+          Description
+        </span>
+
+        <span className="text-[10px] font-semibold text-[var(--color-text-muted)] uppercase tracking-wider">
+          Category
+        </span>
+
+        <span className="text-[10px] font-semibold text-[var(--color-text-muted)] uppercase tracking-wider">
+          Type
+        </span>
+
+        <button
+          onClick={() => toggleSort('amount')}
+          className="flex items-center justify-end gap-1 text-[10px] font-semibold text-[var(--color-text-muted)] uppercase tracking-wider hover:text-[var(--color-text-secondary)] transition-colors cursor-pointer"
+        >
+          Amount <SortIcon field="amount" />
+        </button>
+
+        {isAdmin && (
+          <span className="text-[10px] font-semibold text-[var(--color-text-muted)] uppercase tracking-wider text-center">
+            Actions
+          </span>
+        )}
       </div>
 
-      {/* Virtualized scrollable body */}
+      {/* ── Virtualized Body ──────────────────────────────────────── */}
       <div
         ref={parentRef}
         className="overflow-y-auto overflow-x-auto"
@@ -137,89 +143,93 @@ export const TransactionsTable = memo(function TransactionsTable({
         <div
           style={{
             height: `${virtualizer.getTotalSize()}px`,
-            width: '100%',
             position: 'relative',
+            minWidth: '700px',
           }}
         >
-          <table className="w-full text-sm" style={{ tableLayout: 'fixed' }}>
-            <tbody>
-              {virtualizer.getVirtualItems().map((virtualRow) => {
-                const tx = transactions[virtualRow.index];
-                return (
-                  <tr
-                    key={tx.id}
-                    className="border-b border-[var(--color-border-subtle)] hover:bg-[var(--color-surface-secondary)] transition-colors"
-                    style={{
-                      position: 'absolute',
-                      top: 0,
-                      left: 0,
-                      width: '100%',
-                      height: `${virtualRow.size}px`,
-                      transform: `translateY(${virtualRow.start}px)`,
-                      display: 'table-row',
-                    }}
-                  >
-                    <td className="px-5 py-3.5 text-xs text-[var(--color-text-secondary)] whitespace-nowrap w-[120px]">
-                      {formatDate(tx.date)}
-                    </td>
-                    <td className="px-5 py-3.5">
-                      <p className="text-sm font-medium text-[var(--color-text-primary)] truncate max-w-[260px]">
-                        {tx.description}
-                      </p>
-                      {tx.account && (
-                        <p className="text-[10px] text-[var(--color-text-muted)] mt-0.5">
-                          {tx.account}
-                        </p>
-                      )}
-                    </td>
-                    <td className="px-5 py-3.5 w-[130px]">
-                      <Badge variant="muted">{tx.category}</Badge>
-                    </td>
-                    <td className="px-5 py-3.5 w-[100px]">
-                      <Badge variant={tx.type === 'income' ? 'success' : 'danger'}>
-                        {tx.type === 'income' ? 'Income' : 'Expense'}
-                      </Badge>
-                    </td>
-                    <td className="px-5 py-3.5 text-right whitespace-nowrap w-[130px]">
-                      <span
-                        className={`text-sm font-semibold ${
-                          tx.type === 'income'
-                            ? 'text-[var(--color-success-600)] dark:text-[var(--color-success-500)]'
-                            : 'text-[var(--color-danger-600)] dark:text-[var(--color-danger-500)]'
-                        }`}
-                      >
-                        {tx.type === 'income' ? '+' : '-'}
-                        {formatCurrency(tx.amount)}
-                      </span>
-                    </td>
-                    {isAdmin && (
-                      <td className="px-5 py-3.5 text-center w-[80px]">
-                        <Button
-                          variant="ghost"
-                          size="icon"
-                          onClick={() => onEdit?.(tx)}
-                          aria-label={`Edit ${tx.description}`}
-                        >
-                          <Pencil size={14} />
-                        </Button>
-                      </td>
-                    )}
-                  </tr>
-                );
-              })}
-            </tbody>
-          </table>
+          {virtualizer.getVirtualItems().map((virtualRow) => {
+            const tx = transactions[virtualRow.index];
+            return (
+              <div
+                key={tx.id}
+                className="grid items-center border-b border-[var(--color-border-subtle)] hover:bg-[var(--color-surface-secondary)] transition-colors px-4"
+                style={{
+                  gridTemplateColumns: gridTemplate,
+                  position: 'absolute',
+                  top: 0,
+                  left: 0,
+                  width: '100%',
+                  height: `${virtualRow.size}px`,
+                  transform: `translateY(${virtualRow.start}px)`,
+                }}
+              >
+                {/* Date */}
+                <span className="text-[12px] text-[var(--color-text-secondary)] whitespace-nowrap tabular-nums">
+                  {formatDate(tx.date)}
+                </span>
+
+                {/* Description + Account — single line */}
+                <div className="pl-2 overflow-hidden flex items-center gap-1.5">
+                  <span className="text-[13px] font-medium text-[var(--color-text-primary)] truncate">
+                    {tx.description}
+                  </span>
+                  {tx.account && (
+                    <span className="text-[10px] text-[var(--color-text-muted)] shrink-0">
+                      · {tx.account}
+                    </span>
+                  )}
+                </div>
+
+                {/* Category */}
+                <span>
+                  <Badge variant="muted">{tx.category}</Badge>
+                </span>
+
+                {/* Type */}
+                <span>
+                  <Badge variant={tx.type === 'income' ? 'success' : 'danger'}>
+                    {tx.type === 'income' ? 'Income' : 'Expense'}
+                  </Badge>
+                </span>
+
+                {/* Amount */}
+                <span
+                  className={`text-[13px] font-semibold text-right whitespace-nowrap tabular-nums font-mono ${
+                    tx.type === 'income'
+                      ? 'text-[var(--color-success-500)]'
+                      : 'text-[var(--color-danger-500)]'
+                  }`}
+                >
+                  {tx.type === 'income' ? '+' : '-'}
+                  {formatCurrency(tx.amount)}
+                </span>
+
+                {/* Actions */}
+                {isAdmin && (
+                  <span className="flex justify-center">
+                    <Button
+                      variant="ghost"
+                      size="icon"
+                      onClick={() => onEdit?.(tx)}
+                      aria-label={`Edit ${tx.description}`}
+                    >
+                      <Pencil size={13} />
+                    </Button>
+                  </span>
+                )}
+              </div>
+            );
+          })}
         </div>
       </div>
 
-      {/* Virtualization info footer */}
-      <div className="px-5 py-2 border-t border-[var(--color-border)] bg-[var(--color-surface-secondary)] flex items-center justify-between">
+      {/* ── Footer ────────────────────────────────────────────────── */}
+      <div className="px-4 py-2 border-t border-[var(--color-border)] bg-[var(--color-surface-secondary)] flex items-center justify-between">
         <p className="text-[10px] text-[var(--color-text-muted)]">
-          Rendering {Math.min(virtualizer.getVirtualItems().length, transactions.length)} of {transactions.length} rows (virtualized)
+          Rendering {Math.min(virtualizer.getVirtualItems().length, transactions.length)} of{' '}
+          {transactions.length} rows (virtualized)
         </p>
-        <Badge variant="primary">
-          ⚡ Virtual Scroll
-        </Badge>
+        <Badge variant="primary">⚡ Virtual Scroll</Badge>
       </div>
     </Card>
   );
