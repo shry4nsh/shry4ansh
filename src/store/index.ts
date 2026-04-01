@@ -12,6 +12,7 @@ interface AppState {
   // Transactions
   transactions: Transaction[];
   addTransaction: (tx: Transaction) => void;
+  addBatchTransactions: (txs: Transaction[]) => void;
   updateTransaction: (id: string, partial: Partial<Transaction>) => void;
   deleteTransaction: (id: string) => void;
 
@@ -53,6 +54,14 @@ export const useAppStore = create<AppState>((set) => ({
   addTransaction: (tx) =>
     set((state) => {
       const updated = [tx, ...state.transactions];
+      if (typeof window !== 'undefined') {
+        localStorage.setItem('finance-transactions', JSON.stringify(updated));
+      }
+      return { transactions: updated };
+    }),
+  addBatchTransactions: (txs) =>
+    set((state) => {
+      const updated = [...txs, ...state.transactions];
       if (typeof window !== 'undefined') {
         localStorage.setItem('finance-transactions', JSON.stringify(updated));
       }

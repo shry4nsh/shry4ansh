@@ -1,5 +1,6 @@
 'use client';
 
+import { memo } from 'react';
 import {
   AreaChart,
   Area,
@@ -39,7 +40,7 @@ function CustomTooltip({ active, payload, label }: { active?: boolean; payload?:
   );
 }
 
-export function BalanceTrendChart({ data }: BalanceTrendChartProps) {
+export const BalanceTrendChart = memo(function BalanceTrendChart({ data }: BalanceTrendChartProps) {
   const chartData = data.map((d) => ({
     ...d,
     label: getMonthLabel(d.month),
@@ -127,4 +128,4 @@ export function BalanceTrendChart({ data }: BalanceTrendChartProps) {
       </div>
     </Card>
   );
-}
+});

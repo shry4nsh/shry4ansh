@@ -1,5 +1,6 @@
 'use client';
 
+import { memo } from 'react';
 import {
   TrendingUp,
   TrendingDown,
@@ -39,7 +40,7 @@ const trendBg: Record<string, string> = {
   stable: 'bg-slate-100 dark:bg-slate-800',
 };
 
-export function InsightsPanel({ insights }: InsightsPanelProps) {
+export const InsightsPanel = memo(function InsightsPanel({ insights }: InsightsPanelProps) {
   if (insights.length === 0) {
     return (
       <Card className="animate-fade-in stagger-4">
@@ -112,4 +113,4 @@ export function InsightsPanel({ insights }: InsightsPanelProps) {
       </div>
     </Card>
   );
-}
+});

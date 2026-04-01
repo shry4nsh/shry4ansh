@@ -1,5 +1,6 @@
 'use client';
 
+import { memo } from 'react';
 import {
   PieChart,
   Pie,
@@ -39,7 +40,7 @@ function CustomTooltip({ active, payload }: { active?: boolean; payload?: Array<
   );
 }
 
-export function SpendingBreakdownChart({ data }: SpendingBreakdownChartProps) {
+export const SpendingBreakdownChart = memo(function SpendingBreakdownChart({ data }: SpendingBreakdownChartProps) {
   // Only show expense breakdown
   const expenseData = data
     .filter((d) => d.type === 'expense')
@@ -96,4 +97,4 @@ export function SpendingBreakdownChart({ data }: SpendingBreakdownChartProps) {
       </div>
     </Card>
   );
-}
+});

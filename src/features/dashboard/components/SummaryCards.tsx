@@ -1,5 +1,6 @@
 'use client';
 
+import { memo } from 'react';
 import { TrendingUp, TrendingDown, Wallet, ArrowUpRight, ArrowDownRight } from 'lucide-react';
 import { Card } from '@/src/components/ui/Card';
 import { Badge } from '@/src/components/ui/Badge';
@@ -10,7 +11,7 @@ interface SummaryCardsProps {
   summary: Summary;
 }
 
-export function SummaryCards({ summary }: SummaryCardsProps) {
+export const SummaryCards = memo(function SummaryCards({ summary }: SummaryCardsProps) {
   const { totalBalance, totalIncome, totalExpenses, monthlyTrend } = summary;
 
   // Compute month-over-month deltas
@@ -93,4 +94,4 @@ export function SummaryCards({ summary }: SummaryCardsProps) {
       ))}
     </div>
   );
-}
+});

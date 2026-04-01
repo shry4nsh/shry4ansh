@@ -1,5 +1,6 @@
 'use client';
 
+import { memo } from 'react';
 import Link from 'next/link';
 import { ArrowRight } from 'lucide-react';
 import { Card, CardHeader, CardTitle } from '@/src/components/ui/Card';
@@ -11,7 +12,7 @@ interface RecentTransactionsProps {
   transactions: Transaction[];
 }
 
-export function RecentTransactions({ transactions }: RecentTransactionsProps) {
+export const RecentTransactions = memo(function RecentTransactions({ transactions }: RecentTransactionsProps) {
   // Show last 7 transactions sorted by date desc
   const recent = [...transactions]
     .sort((a, b) => b.date.localeCompare(a.date))
@@ -74,4 +75,4 @@ export function RecentTransactions({ transactions }: RecentTransactionsProps) {
       </div>
     </Card>
   );
-}
+});

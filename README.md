@@ -53,15 +53,47 @@ A production-style, scalable **finance dashboard UI** built as a Frontend Develo
 
 ---
 
-## 📊 High-Throughput UI Considerations
+## 📊 Industry-Standard High-Throughput Patterns (Implemented)
 
-Even though the app uses ~50 mock transactions, it's **designed to scale to 10k+ rows**:
+This dashboard implements **4 production-grade patterns** commonly used in enterprise financial UIs:
 
-1. **Virtualization-ready**: `TransactionsTable` accepts `transactions` as a prop — swap in `react-window` or TanStack Virtual without changing the data flow
-2. **Memoized heavy computation**: Summary aggregation and insights run through `useMemo` with proper dependency arrays
-3. **Batched state updates**: Zustand handles multiple state changes in a single render cycle
-4. **Pluggable data source**: Replace `MOCK_TRANSACTIONS` with an API call or WebSocket stream — the `useTransactions` hook is the single interface
-5. **Component-level optimization**: Heavy components (charts, table) are isolated client components; layout stays server-rendered
+### 1. Simulated WebSocket Streaming (`useLiveDataStream.ts`)
+
+> **Pattern**: Streaming over polling — real-time data arrives via WebSocket instead of HTTP polling.
+
+- **What**: Admin-only "Simulate Live Updates" button generates random transactions every second for 10 ticks
+- **How**: Uses `setInterval` to simulate incoming WebSocket data + `requestAnimationFrame` to schedule state flushes
+- **Why it matters**: In real trading dashboards, price ticks arrive at 100+ messages/second. This demonstrates the pattern of buffering + batched flush instead of individual state updates per message
+- **Code**: `src/features/dashboard/hooks/useLiveDataStream.ts`, `src/features/dashboard/components/LiveStreamControl.tsx`
+
+### 2. Virtualized Data Grid (`@tanstack/react-virtual`)
+
+> **Pattern**: Only render rows visible in the viewport — critical for 10k+ row tables.
+
+- **What**: `TransactionsTable` uses `useVirtualizer` with `overscan: 10` to pre-render rows above/below viewport
+- **How**: Fixed header + absolute-positioned virtual rows with `transform: translateY()` for GPU-accelerated scrolling
+- **Footer indicator**: Shows "Rendering X of Y rows (virtualized)" + `⚡ Virtual Scroll` badge
+- **Performance**: Renders ~20 DOM nodes regardless of dataset size vs. 10,000+ nodes without virtualization
+- **Code**: `src/features/transactions/components/TransactionsTable.tsx`
+
+### 3. Batched Updates & Render Control
+
+> **Pattern**: Collect incoming data in a buffer, flush atomically on `requestAnimationFrame`.
+
+- **What**: `addBatchTransactions()` in Zustand store applies N transactions in a single state update
+- **React.memo**: All heavy components (`SummaryCards`, `BalanceTrendChart`, `SpendingBreakdownChart`, `InsightsPanel`, `RecentTransactions`, `TransactionsTable`) are wrapped with `React.memo`
+- **useCallback**: Sort toggle handlers in the table are memoized to prevent child re-renders
+- **useMemo**: Filtered/sorted transactions, summary, and insights are memoized in `useTransactions()`
+- **Code**: `src/store/index.ts` (`addBatchTransactions`), all dashboard component files
+
+### 4. Scoped State Management (Zustand)
+
+> **Pattern**: Keep bulk data local to grids/widgets; only UI flags go to global state.
+
+- **What**: Zustand store holds role, filters, and dark mode globally; derived data (filtered transactions, summary, insights) is computed locally via `useTransactions()` hook
+- **Why**: Avoids unnecessary re-renders — changing a filter only re-renders components that consume `useTransactions()`, not the entire tree
+- **localStorage persistence**: Role, transactions, and theme are hydrated from localStorage on mount via `StoreProvider`
+- **Code**: `src/store/index.ts`, `src/features/transactions/hooks/useTransactions.ts`
 
 ---
 
@@ -102,6 +134,7 @@ The **Role Switcher** is in the top-right corner of the navigation bar (always v
 | Export CSV | ✅ | ✅ |
 | Add Transaction | ❌ | ✅ |
 | Edit Transaction | ❌ | ✅ |
+| Simulate Live Updates | ❌ | ✅ |
 
 Switch between **Admin** and **Viewer** to see UI elements dynamically appear/disappear.
 
@@ -134,9 +167,13 @@ src/
     layout/               # AppShell, Sidebar, TopBar
     ui/                   # Card, Badge, Button, Select, Input, EmptyState, Skeleton
   features/
-    dashboard/components/ # SummaryCards, Charts, InsightsPanel, RecentTransactions
+    dashboard/
+      components/         # SummaryCards, Charts, InsightsPanel, RecentTransactions,
+                          # LiveStreamControl
+      hooks/              # useLiveDataStream (RAF-batched simulation)
     transactions/
-      components/         # TransactionsTable, TransactionsFilters, TransactionFormDrawer
+      components/         # TransactionsTable (virtualized), TransactionsFilters,
+                          # TransactionFormDrawer
       hooks/              # useTransactions (memoized selectors)
     roles/components/     # RoleSwitcher
   lib/
@@ -144,7 +181,7 @@ src/
     mockData.ts           # Mock data + helpers
     rbac.ts               # Role definitions
   store/
-    index.ts              # Zustand store
+    index.ts              # Zustand store (addBatchTransactions for RAF batching)
     provider.tsx          # Store hydration provider
 ```
 
@@ -155,9 +192,8 @@ src/
 For a real production system, I would add:
 
 - **Authentication**: NextAuth.js with JWT tokens and real user roles from a database
-- **Live Data**: WebSocket integration for real-time transaction feeds with batched rendering
+- **Real WebSockets**: Replace simulated stream with actual WebSocket connection to a live data feed
 - **API Layer**: TanStack Query for server state management with caching/revalidation
-- **Virtualized Table**: react-window or TanStack Virtual for 10k+ row performance
 - **Testing**: Jest + React Testing Library for unit tests; Playwright for E2E
 - **Error Boundaries**: Graceful error handling with retry mechanisms
 - **Accessibility Audit**: Full WCAG 2.1 compliance with keyboard navigation and screen reader support
