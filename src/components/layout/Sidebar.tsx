@@ -37,7 +37,7 @@ export function Sidebar({ open, onClose }: SidebarProps) {
             <TrendingUp size={15} className="text-[var(--color-text-inverse)]" />
           </div>
           <span className="text-[17px] font-semibold text-[var(--color-text-primary)] tracking-tight">
-            Zorvyn<span className="text-[var(--color-primary-500)]">Fi</span>
+            Zrvn<span className="text-[var(--color-primary-500)]">Fi</span>
           </span>
         </Link>
         <button
@@ -64,10 +64,9 @@ export function Sidebar({ open, onClose }: SidebarProps) {
               className={`
                 flex items-center gap-2.5 px-3 py-2 rounded-md text-[15px] font-medium
                 transition-colors duration-100
-                ${
-                  isActive
-                    ? 'bg-[var(--color-surface-secondary)] text-[var(--color-text-primary)]'
-                    : 'text-[var(--color-text-muted)] hover:text-[var(--color-text-primary)] hover:bg-[var(--color-surface-secondary)]'
+                ${isActive
+                  ? 'bg-[var(--color-surface-secondary)] text-[var(--color-text-primary)]'
+                  : 'text-[var(--color-text-muted)] hover:text-[var(--color-text-primary)] hover:bg-[var(--color-surface-secondary)]'
                 }
               `}
             >

@@ -6,9 +6,9 @@ import { AppShell } from "@/src/components/layout/AppShell";
 import { StoreProvider } from "@/src/store/provider";
 
 export const metadata: Metadata = {
-  title: "ZorvynFi — Finance Dashboard",
+  title: "Fintech — Finance Dashboard",
   description:
-    "A production-style finance dashboard with real-time insights, transaction management, and role-based access control. Built for Zorvyn FinTech.",
+    "A production-style finance dashboard with real-time insights, transaction management, and role-based access control. Built for Fintech .",
   keywords: ["finance", "dashboard", "transactions", "analytics", "fintech"],
 };
 
