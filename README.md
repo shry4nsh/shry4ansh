@@ -1,36 +1,170 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# ZorvynFi — Finance Dashboard
 
-## Getting Started
+A production-style, scalable **finance dashboard UI** built as a Frontend Developer Intern assignment for **Zorvyn FinTech**. Features real-time insights, transaction management, role-based access control, and a modern responsive design.
 
-First, run the development server:
+![Dashboard Preview](./docs/dashboard-preview.png)
+
+---
+
+## 🚀 Features Implemented
+
+### Core Features
+- ✅ **Dashboard Overview** — Summary cards (balance, income, expenses) with month-over-month trend badges
+- ✅ **Balance Trend Chart** — Interactive area chart showing income, expenses, and balance over 6 months
+- ✅ **Spending Breakdown** — Donut chart with expense category distribution and percentage legend
+- ✅ **Transactions Table** — Full-featured table with sortable columns (date, amount), type/category badges, and account info
+- ✅ **Search & Filters** — Search by description, filter by type (income/expense), category, and month
+- ✅ **Add/Edit Transactions** — Slide-in drawer form with validation, income/expense toggle, and category selection
+- ✅ **Insights Panel** — Computed financial insights: top spending category, MoM expense change, savings rate, average transaction size
+
+### Role-Based UI (RBAC)
+- ✅ **Viewer Role** — Read-only view; no Add/Edit buttons visible
+- ✅ **Admin Role** — Full CRUD; Add Transaction button, edit icons in table, form drawer access
+- ✅ **Role Switcher** — Dropdown in top bar, always visible for evaluators
+
+### Optional Enhancements
+- ✅ **Dark Mode** — Full dark theme with toggle; persisted to localStorage
+- ✅ **CSV Export** — Export filtered transactions as CSV file download
+- ✅ **Data Persistence** — Role, transactions, and theme state persist across page refreshes via localStorage
+- ✅ **Animations** — Staggered card entrance, drawer slide transitions, hover effects, shimmer skeletons
+- ✅ **Responsive Design** — Mobile-first layout; sidebar collapses to drawer on mobile
+- ✅ **Empty States** — Friendly messages when filters produce zero results
+
+---
+
+## 🛠 Tech Stack & Architectural Decisions
+
+| Technology | Purpose | Why? |
+|---|---|---|
+| **Next.js 16** (App Router) | Framework | File-based routing, React Server Components, TypeScript first |
+| **TypeScript** | Type safety | Production-grade code quality, better DX |
+| **Tailwind CSS v4** | Styling | Utility-first, v4's `@theme` system for design tokens |
+| **Zustand** | State management | Minimal boilerplate, great TS support, selector-based performance |
+| **Recharts** | Charts | Composable API, responsive, good React integration |
+| **Lucide React** | Icons | Tree-shakeable SVG icons, consistent design |
+
+### Architecture Highlights
+
+- **Feature-based folder structure**: `src/features/dashboard/`, `src/features/transactions/`, `src/features/roles/` — easy to extend
+- **Memoized selectors** via `useMemo` in `useTransactions()` — filtered, sorted, and aggregated data recomputes only when dependencies change
+- **Derived state pattern**: Summary and insights are computed from raw transactions, not stored separately
+- **Component isolation**: UI primitives (`Card`, `Badge`, `Button`, `Select`, `Input`) in `src/components/ui/` for consistency
+- **Layout shell**: `AppShell` + `Sidebar` + `TopBar` provide the persistent navigation frame
+
+---
+
+## 📊 High-Throughput UI Considerations
+
+Even though the app uses ~50 mock transactions, it's **designed to scale to 10k+ rows**:
+
+1. **Virtualization-ready**: `TransactionsTable` accepts `transactions` as a prop — swap in `react-window` or TanStack Virtual without changing the data flow
+2. **Memoized heavy computation**: Summary aggregation and insights run through `useMemo` with proper dependency arrays
+3. **Batched state updates**: Zustand handles multiple state changes in a single render cycle
+4. **Pluggable data source**: Replace `MOCK_TRANSACTIONS` with an API call or WebSocket stream — the `useTransactions` hook is the single interface
+5. **Component-level optimization**: Heavy components (charts, table) are isolated client components; layout stays server-rendered
+
+---
+
+## 🏗 Setup Instructions
 
 ```bash
+# Clone the repository
+git clone <repo-url>
+cd zorvyn-shryansh
+
+# Install dependencies
+npm install
+
+# Start development server
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+
+# Build for production
+npm run build
+
+# Start production server
+npm start
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Open [http://localhost:3000](http://localhost:3000) in your browser.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+---
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+## 👤 Role Simulation
 
-## Learn More
+The **Role Switcher** is in the top-right corner of the navigation bar (always visible).
 
-To learn more about Next.js, take a look at the following resources:
+| Feature | Viewer | Admin |
+|---|:---:|:---:|
+| View Dashboard | ✅ | ✅ |
+| View Charts & Insights | ✅ | ✅ |
+| Browse Transactions | ✅ | ✅ |
+| Search & Filter | ✅ | ✅ |
+| Export CSV | ✅ | ✅ |
+| Add Transaction | ❌ | ✅ |
+| Edit Transaction | ❌ | ✅ |
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+Switch between **Admin** and **Viewer** to see UI elements dynamically appear/disappear.
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+---
 
-## Deploy on Vercel
+## 💡 Insights Logic
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+All insights are derived from raw transaction data in `useTransactions()`:
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+1. **Top Spending Category**: Groups expense transactions for the latest month by category, picks the one with the highest total
+2. **Month-over-Month Expense Change**: `((current - previous) / previous) × 100` — shows percentage increase/decrease
+3. **Savings Rate**: `((income - expenses) / income) × 100` for the latest month — rated as "Excellent" (>30%), "Good" (>10%), or "Low"
+4. **Average Transaction Size**: Total amount of all transactions in the latest month divided by the count
+
+Empty state is shown when there are fewer than 2 months of data.
+
+---
+
+## 🗂 Project Structure
+
+```
+app/
+  layout.tsx              # Root layout (fonts, providers, shell)
+  page.tsx                # Dashboard page
+  globals.css             # Design system (Tailwind v4 @theme)
+  transactions/
+    page.tsx              # Transactions page
+src/
+  components/
+    layout/               # AppShell, Sidebar, TopBar
+    ui/                   # Card, Badge, Button, Select, Input, EmptyState, Skeleton
+  features/
+    dashboard/components/ # SummaryCards, Charts, InsightsPanel, RecentTransactions
+    transactions/
+      components/         # TransactionsTable, TransactionsFilters, TransactionFormDrawer
+      hooks/              # useTransactions (memoized selectors)
+    roles/components/     # RoleSwitcher
+  lib/
+    types.ts              # TypeScript interfaces
+    mockData.ts           # Mock data + helpers
+    rbac.ts               # Role definitions
+  store/
+    index.ts              # Zustand store
+    provider.tsx          # Store hydration provider
+```
+
+---
+
+## 🔮 Future Work
+
+For a real production system, I would add:
+
+- **Authentication**: NextAuth.js with JWT tokens and real user roles from a database
+- **Live Data**: WebSocket integration for real-time transaction feeds with batched rendering
+- **API Layer**: TanStack Query for server state management with caching/revalidation
+- **Virtualized Table**: react-window or TanStack Virtual for 10k+ row performance
+- **Testing**: Jest + React Testing Library for unit tests; Playwright for E2E
+- **Error Boundaries**: Graceful error handling with retry mechanisms
+- **Accessibility Audit**: Full WCAG 2.1 compliance with keyboard navigation and screen reader support
+- **Budgets & Goals**: New feature modules leveraging the existing modular architecture
+
+---
+
+## 📄 License
+
+Built by **Shryansh Chaudhary** for the Zorvyn FinTech Frontend Developer Intern assignment.
