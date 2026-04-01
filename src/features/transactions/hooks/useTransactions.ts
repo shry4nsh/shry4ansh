@@ -37,6 +37,16 @@ export function useTransactions() {
       result = result.filter((tx) => tx.date.startsWith(filters.month));
     }
 
+    // Account filter
+    if (filters.account !== 'all') {
+      result = result.filter((tx) => tx.account === filters.account);
+    }
+
+    // Status filter
+    if (filters.status !== 'all') {
+      result = result.filter((tx) => tx.status === filters.status);
+    }
+
     // Sorting
     result.sort((a, b) => {
       let cmp = 0;
@@ -69,51 +79,41 @@ export function useTransactions() {
     const latestMonth = sortedMonths[0];
     const prevMonth = sortedMonths.length > 1 ? sortedMonths[1] : null;
 
-    // 1. Highest spending category (current month)
-    const latestMonthTxns = transactions.filter(
-      (tx) => tx.date.startsWith(latestMonth.month) && tx.type === 'expense'
-    );
-    const catSpend = new Map<string, number>();
-    for (const tx of latestMonthTxns) {
-      catSpend.set(tx.category, (catSpend.get(tx.category) || 0) + tx.amount);
-    }
-    let topCat = '';
-    let topAmount = 0;
-    for (const [cat, amount] of catSpend) {
-      if (amount > topAmount) {
-        topCat = cat;
-        topAmount = amount;
-      }
-    }
-    if (topCat) {
+    // 1. Top 3 Spending Categories
+    if (summary.topCategories.length > 0) {
       items.push({
-        id: 'top-spending',
-        label: 'Top spending category',
-        value: `${topCat}`,
+        id: 'top-categories',
+        label: 'Top spending categories',
+        value: summary.topCategories.map(c => c.category).join(', '),
         trend: 'up',
-        trendValue: `₹${topAmount.toLocaleString('en-IN')}`,
+        trendValue: `${summary.topCategories[0].percentage.toFixed(0)}% lead`,
         icon: 'TrendingUp',
       });
     }
 
-    // 2. Month-over-month expense change
-    if (prevMonth) {
-      const change = latestMonth.expenses - prevMonth.expenses;
-      const pct =
-        prevMonth.expenses > 0
-          ? ((change / prevMonth.expenses) * 100).toFixed(1)
-          : '0';
+    // 2. Largest Single Expense
+    if (summary.largestExpense) {
       items.push({
-        id: 'expense-change',
-        label: 'Expenses vs last month',
-        value: `${Math.abs(Number(pct))}%`,
-        trend: change > 0 ? 'up' : change < 0 ? 'down' : 'stable',
-        trendValue: change > 0 ? 'Increased' : change < 0 ? 'Decreased' : 'No change',
-        icon: change > 0 ? 'ArrowUpRight' : 'ArrowDownRight',
+        id: 'largest-expense',
+        label: 'Largest expense this month',
+        value: summary.largestExpense.description,
+        trend: 'up',
+        trendValue: `₹${summary.largestExpense.amount.toLocaleString('en-IN')}`,
+        icon: 'TrendingUp',
       });
     }
 
-    // 3. Savings rate
+    // 3. Daily Average Spend
+    items.push({
+      id: 'daily-average',
+      label: 'Avg daily spend',
+      value: `₹${Math.round(summary.dailyAverage).toLocaleString('en-IN')}`,
+      trend: 'stable',
+      trendValue: 'All time',
+      icon: 'Calculator',
+    });
+
+    // 4. Savings rate
     if (latestMonth.income > 0) {
       const savingsRate =
         ((latestMonth.income - latestMonth.expenses) / latestMonth.income) * 100;
@@ -125,24 +125,6 @@ export function useTransactions() {
         trendValue:
           savingsRate > 30 ? 'Excellent' : savingsRate > 10 ? 'Good' : 'Low',
         icon: 'PiggyBank',
-      });
-    }
-
-    // 4. Average transaction size (current month)
-    const allLatestTxns = transactions.filter((tx) =>
-      tx.date.startsWith(latestMonth.month)
-    );
-    if (allLatestTxns.length > 0) {
-      const avg =
-        allLatestTxns.reduce((sum, tx) => sum + tx.amount, 0) /
-        allLatestTxns.length;
-      items.push({
-        id: 'avg-transaction',
-        label: 'Avg transaction size',
-        value: `₹${Math.round(avg).toLocaleString('en-IN')}`,
-        trend: 'stable',
-        trendValue: `${allLatestTxns.length} transactions`,
-        icon: 'Calculator',
       });
     }
 

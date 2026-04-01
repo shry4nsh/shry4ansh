@@ -21,16 +21,28 @@ const ROW_HEIGHT = 48;
 
 // Fixed column widths — shared between header and body for pixel-perfect alignment
 const COL = {
-  date: '110px',
-  description: '1fr',
-  category: '120px',
-  type: '90px',
-  amount: '130px',
-  actions: '70px',
+  date: '100px',
+  description: 'minmax(180px, 1fr)',
+  account: '100px',
+  status: '90px',
+  category: '110px',
+  tags: '130px',
+  amount: '110px',
+  balance: '120px',
+  actions: '60px',
 } as const;
 
 function getGridTemplate(isAdmin: boolean) {
-  const cols = [COL.date, COL.description, COL.category, COL.type, COL.amount];
+  const cols = [
+    COL.date,
+    COL.description,
+    COL.account,
+    COL.status,
+    COL.category,
+    COL.tags,
+    COL.amount,
+    COL.balance,
+  ];
   if (isAdmin) cols.push(COL.actions);
   return cols.join(' ');
 }
@@ -99,7 +111,7 @@ export const TransactionsTable = memo(function TransactionsTable({
       {/* ── Fixed Header ─────────────────────────────────────────── */}
       <div
         className="grid items-center border-b border-[var(--color-border)] bg-[var(--color-surface-secondary)] px-4"
-        style={{ gridTemplateColumns: gridTemplate, height: '44px', minWidth: '700px' }}
+        style={{ gridTemplateColumns: gridTemplate, height: '44px', minWidth: '950px' }}
       >
         <button
           onClick={() => toggleSort('date')}
@@ -113,11 +125,19 @@ export const TransactionsTable = memo(function TransactionsTable({
         </span>
 
         <span className="text-[12px] font-semibold text-[var(--color-text-muted)] uppercase tracking-wider">
+          Account
+        </span>
+
+        <span className="text-[12px] font-semibold text-[var(--color-text-muted)] uppercase tracking-wider">
+          Status
+        </span>
+
+        <span className="text-[12px] font-semibold text-[var(--color-text-muted)] uppercase tracking-wider">
           Category
         </span>
 
         <span className="text-[12px] font-semibold text-[var(--color-text-muted)] uppercase tracking-wider">
-          Type
+          Tags
         </span>
 
         <button
@@ -126,6 +146,10 @@ export const TransactionsTable = memo(function TransactionsTable({
         >
           Amount <SortIcon field="amount" />
         </button>
+
+        <span className="text-[12px] font-semibold text-[var(--color-text-muted)] uppercase tracking-wider text-right pr-2">
+          Balance
+        </span>
 
         {isAdmin && (
           <span className="text-[12px] font-semibold text-[var(--color-text-muted)] uppercase tracking-wider text-center">
@@ -144,7 +168,7 @@ export const TransactionsTable = memo(function TransactionsTable({
           style={{
             height: `${virtualizer.getTotalSize()}px`,
             position: 'relative',
-            minWidth: '700px',
+            minWidth: '950px',
           }}
         >
           {virtualizer.getVirtualItems().map((virtualRow) => {
@@ -152,7 +176,7 @@ export const TransactionsTable = memo(function TransactionsTable({
             return (
               <div
                 key={tx.id}
-                className="grid items-center border-b border-[var(--color-border-subtle)] hover:bg-[var(--color-surface-secondary)] transition-colors px-4"
+                className="grid items-center border-b border-[var(--color-border-subtle)] hover:bg-[var(--color-surface-secondary)] transition-colors px-4 group"
                 style={{
                   gridTemplateColumns: gridTemplate,
                   position: 'absolute',
@@ -168,29 +192,47 @@ export const TransactionsTable = memo(function TransactionsTable({
                   {formatDate(tx.date)}
                 </span>
 
-                {/* Description + Account — single line */}
-                <div className="pl-2 overflow-hidden flex items-center gap-1.5">
-                  <span className="text-[15px] font-medium text-[var(--color-text-primary)] truncate">
-                    {tx.description}
-                  </span>
-                  {tx.account && (
-                    <span className="text-[12px] text-[var(--color-text-muted)] shrink-0">
-                      · {tx.account}
+                {/* Description + Memo Tooltip */}
+                <div className="pl-2 relative">
+                  <div 
+                    title={tx.memo || 'No notes'}
+                    className="flex flex-col cursor-help"
+                  >
+                    <span className="text-[15px] font-medium text-[var(--color-text-primary)] truncate">
+                      {tx.description}
                     </span>
-                  )}
+                  </div>
                 </div>
+
+                {/* Account */}
+                <span className="text-[13px] text-[var(--color-text-secondary)] truncate">
+                  {tx.account}
+                </span>
+
+                {/* Status */}
+                <span>
+                   <Badge variant={
+                     tx.status === 'cleared' ? 'success' : 
+                     tx.status === 'pending' ? 'warning' : 
+                     tx.status === 'refunded' ? 'primary' : 'danger'
+                   }>
+                    {tx.status}
+                  </Badge>
+                </span>
 
                 {/* Category */}
                 <span>
                   <Badge variant="muted">{tx.category}</Badge>
                 </span>
 
-                {/* Type */}
-                <span>
-                  <Badge variant={tx.type === 'income' ? 'success' : 'danger'}>
-                    {tx.type === 'income' ? 'Income' : 'Expense'}
-                  </Badge>
-                </span>
+                {/* Tags */}
+                <div className="flex gap-1 overflow-x-hidden">
+                  {tx.tags?.slice(0, 2).map(tag => (
+                    <span key={tag} className="text-[10px] bg-[var(--color-border-subtle)] text-[var(--color-text-muted)] px-1.5 py-0.5 rounded uppercase font-bold tracking-tighter">
+                      {tag.replace('#', '')}
+                    </span>
+                  )) || <span className="text-[10px] text-[var(--color-text-muted)]">—</span>}
+                </div>
 
                 {/* Amount */}
                 <span
@@ -202,6 +244,11 @@ export const TransactionsTable = memo(function TransactionsTable({
                 >
                   {tx.type === 'income' ? '+' : '-'}
                   {formatCurrency(tx.amount)}
+                </span>
+
+                {/* Running Balance */}
+                <span className="text-[13px] font-mono text-right text-[var(--color-text-muted)] tabular-nums pr-2">
+                  {formatCurrency(tx.runningBalance || 0)}
                 </span>
 
                 {/* Actions */}

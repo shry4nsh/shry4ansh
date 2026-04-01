@@ -66,6 +66,13 @@ export const SummaryCards = memo(function SummaryCards({ summary }: SummaryCards
               <p className="text-2xl font-semibold text-[var(--color-text-primary)] tracking-tight tabular-nums">
                 {formatCurrency(card.value)}
               </p>
+              {card.label === 'Total Balance' && (
+                <div className="flex items-center gap-1.5 mt-1">
+                   <p className="text-[13px] text-[var(--color-text-muted)]">
+                    Available: <span className="text-[var(--color-text-secondary)]">{formatCurrency(summary.availableBalance)}</span>
+                  </p>
+                </div>
+              )}
               {card.delta !== null && (
                 <div className="flex items-center gap-1.5 mt-2">
                   <Badge variant={card.deltaPositive ? 'success' : 'danger'}>

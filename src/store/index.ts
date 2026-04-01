@@ -35,6 +35,8 @@ const DEFAULT_FILTERS: FilterState = {
   type: 'all',
   category: 'all',
   month: 'all',
+  account: 'all',
+  status: 'all',
   sortBy: 'date',
   sortDir: 'desc',
 };

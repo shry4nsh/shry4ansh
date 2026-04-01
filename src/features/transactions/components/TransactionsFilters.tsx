@@ -18,10 +18,11 @@ export function TransactionsFilters({ filteredCount, totalCount }: TransactionsF
   const transactions = useAppStore((s) => s.transactions);
 
   const months = getAvailableMonths(transactions);
+  const accounts = Array.from(new Set(transactions.map(t => t.account))).sort();
 
   return (
     <div className="space-y-3">
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-6 gap-3">
         <Input
           placeholder="Search by description..."
           value={filters.search}
@@ -51,6 +52,25 @@ export function TransactionsFilters({ filteredCount, totalCount }: TransactionsF
           options={[
             { value: 'all', label: 'All Months' },
             ...months.map((m) => ({ value: m, label: getMonthLabel(m) })),
+          ]}
+        />
+        <Select
+          value={filters.account}
+          onChange={(e) => setFilters({ account: e.target.value })}
+          options={[
+            { value: 'all', label: 'All Accounts' },
+            ...accounts.map((acc) => ({ value: acc, label: acc })),
+          ]}
+        />
+        <Select
+          value={filters.status}
+          onChange={(e) => setFilters({ status: e.target.value as any })}
+          options={[
+            { value: 'all', label: 'All Status' },
+            { value: 'cleared', label: 'Cleared' },
+            { value: 'pending', label: 'Pending' },
+            { value: 'refunded', label: 'Refunded' },
+            { value: 'failed', label: 'Failed' },
           ]}
         />
       </div>
