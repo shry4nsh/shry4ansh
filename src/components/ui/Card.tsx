@@ -14,10 +14,9 @@ export function Card({ children, className = '', interactive = false, noPadding 
         rounded-[var(--radius-card)]
         bg-[var(--color-surface-elevated)]
         border border-[var(--color-border)]
-        shadow-[var(--shadow-card)]
         transition-theme
         ${interactive ? 'card-interactive cursor-pointer' : ''}
-        ${noPadding ? '' : 'p-6'}
+        ${noPadding ? '' : 'p-5'}
         ${className}
       `}
     >
@@ -36,7 +35,7 @@ export function CardHeader({ children, className = '' }: { children: React.React
 
 export function CardTitle({ children, className = '' }: { children: React.ReactNode; className?: string }) {
   return (
-    <h3 className={`text-sm font-semibold text-[var(--color-text-secondary)] uppercase tracking-wider ${className}`}>
+    <h3 className={`text-[13px] font-medium text-[var(--color-text-secondary)] uppercase tracking-wider ${className}`}>
       {children}
     </h3>
   );

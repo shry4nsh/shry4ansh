@@ -22,37 +22,37 @@ export function TopBar({ onMenuClick }: TopBarProps) {
   const title = pageTitles[pathname] || 'Dashboard';
 
   return (
-    <header className="h-[var(--topbar-height)] flex items-center justify-between px-4 md:px-6 bg-[var(--color-surface-elevated)] border-b border-[var(--color-border)] shrink-0">
+    <header className="h-[var(--topbar-height)] flex items-center justify-between px-4 md:px-5 bg-[var(--color-surface)] border-b border-[var(--color-border)] shrink-0">
       {/* Left: Menu + Title */}
       <div className="flex items-center gap-3">
         <button
           onClick={onMenuClick}
-          className="md:hidden p-2 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800 text-[var(--color-text-secondary)] cursor-pointer"
+          className="md:hidden p-1.5 rounded-md hover:bg-[var(--color-surface-secondary)] text-[var(--color-text-secondary)] cursor-pointer transition-colors"
           aria-label="Open menu"
         >
-          <Menu size={20} />
+          <Menu size={18} />
         </button>
-        <h1 className="text-lg font-semibold text-[var(--color-text-primary)]">
+        <h1 className="text-[15px] font-semibold text-[var(--color-text-primary)] tracking-tight">
           {title}
         </h1>
       </div>
 
       {/* Right: Controls */}
-      <div className="flex items-center gap-2">
+      <div className="flex items-center gap-1.5">
         <RoleSwitcher />
 
         {/* Dark mode toggle */}
         <button
           onClick={toggleDarkMode}
-          className="p-2 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800 text-[var(--color-text-secondary)] transition-colors cursor-pointer"
+          className="p-2 rounded-md hover:bg-[var(--color-surface-secondary)] text-[var(--color-text-muted)] transition-colors duration-100 cursor-pointer"
           aria-label={darkMode ? 'Switch to light mode' : 'Switch to dark mode'}
         >
-          {darkMode ? <Sun size={18} /> : <Moon size={18} />}
+          {darkMode ? <Sun size={16} /> : <Moon size={16} />}
         </button>
 
         {/* User avatar */}
-        <div className="w-8 h-8 rounded-full bg-gradient-to-br from-[var(--color-primary-400)] to-[var(--color-primary-600)] flex items-center justify-center text-white ml-1">
-          <User size={16} />
+        <div className="w-7 h-7 rounded-full bg-[var(--color-gray-800)] dark:bg-[var(--color-gray-200)] flex items-center justify-center ml-1">
+          <User size={14} className="text-[var(--color-text-inverse)] dark:text-[var(--color-gray-900)]" />
         </div>
       </div>
     </header>

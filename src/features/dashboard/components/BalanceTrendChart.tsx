@@ -23,15 +23,15 @@ function CustomTooltip({ active, payload, label }: { active?: boolean; payload?:
   if (!active || !payload) return null;
 
   return (
-    <div className="bg-[var(--color-surface-elevated)] border border-[var(--color-border)] rounded-lg shadow-[var(--shadow-elevated)] p-3 text-xs">
-      <p className="font-semibold text-[var(--color-text-primary)] mb-1.5">
+    <div className="bg-[var(--color-surface-elevated)] border border-[var(--color-border)] rounded-md p-2.5 text-[11px]">
+      <p className="font-medium text-[var(--color-text-primary)] mb-1">
         {label ? getMonthLabel(label) : ''}
       </p>
       {payload.map((entry) => (
         <div key={entry.name} className="flex items-center gap-2 py-0.5">
-          <div className="w-2 h-2 rounded-full" style={{ background: entry.color }} />
-          <span className="text-[var(--color-text-secondary)]">{entry.name}:</span>
-          <span className="font-medium text-[var(--color-text-primary)]">
+          <div className="w-1.5 h-1.5 rounded-full" style={{ background: entry.color }} />
+          <span className="text-[var(--color-text-muted)]">{entry.name}:</span>
+          <span className="font-medium text-[var(--color-text-primary)] tabular-nums font-mono">
             ₹{entry.value.toLocaleString('en-IN')}
           </span>
         </div>

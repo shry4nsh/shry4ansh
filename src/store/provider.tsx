@@ -24,11 +24,13 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
       }
 
       const savedDarkMode = localStorage.getItem('finance-darkMode');
-      if (savedDarkMode === 'true') {
+      if (savedDarkMode === 'false') {
+        useAppStore.setState({ darkMode: false });
+        document.documentElement.classList.remove('dark');
+      } else {
+        // Default to dark mode (Vercel/Geist: dark-first for developer tools)
         useAppStore.setState({ darkMode: true });
         document.documentElement.classList.add('dark');
-      } else {
-        document.documentElement.classList.remove('dark');
       }
     } catch {
       // Ignore parse errors

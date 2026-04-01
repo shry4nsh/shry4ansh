@@ -31,7 +31,6 @@ export const SummaryCards = memo(function SummaryCards({ summary }: SummaryCards
       label: 'Total Balance',
       value: totalBalance,
       icon: Wallet,
-      gradient: 'from-[var(--color-primary-500)] to-[var(--color-primary-700)]',
       delta: null,
       deltaPositive: true,
     },
@@ -39,7 +38,6 @@ export const SummaryCards = memo(function SummaryCards({ summary }: SummaryCards
       label: 'Total Income',
       value: totalIncome,
       icon: TrendingUp,
-      gradient: 'from-[var(--color-success-500)] to-[var(--color-success-700)]',
       delta: incomeDelta,
       deltaPositive: incomeDelta ? Number(incomeDelta) >= 0 : true,
     },
@@ -47,7 +45,6 @@ export const SummaryCards = memo(function SummaryCards({ summary }: SummaryCards
       label: 'Total Expenses',
       value: totalExpenses,
       icon: TrendingDown,
-      gradient: 'from-[var(--color-danger-500)] to-[var(--color-danger-700)]',
       delta: expenseDelta,
       deltaPositive: expenseDelta ? Number(expenseDelta) <= 0 : true,
     },
@@ -59,26 +56,23 @@ export const SummaryCards = memo(function SummaryCards({ summary }: SummaryCards
         <Card
           key={card.label}
           interactive
-          className={`animate-fade-in stagger-${index + 1} relative overflow-hidden`}
+          className={`animate-fade-in stagger-${index + 1}`}
         >
-          {/* Background decoration */}
-          <div className={`absolute top-0 right-0 w-24 h-24 bg-gradient-to-br ${card.gradient} opacity-[0.06] rounded-full -translate-y-6 translate-x-6`} />
-
-          <div className="flex items-start justify-between relative z-10">
+          <div className="flex items-start justify-between">
             <div>
-              <p className="text-xs font-medium text-[var(--color-text-muted)] uppercase tracking-wider mb-1">
+              <p className="text-[11px] font-medium text-[var(--color-text-muted)] uppercase tracking-wider mb-1.5">
                 {card.label}
               </p>
-              <p className="text-2xl font-bold text-[var(--color-text-primary)] tracking-tight">
+              <p className="text-2xl font-semibold text-[var(--color-text-primary)] tracking-tight tabular-nums">
                 {formatCurrency(card.value)}
               </p>
               {card.delta !== null && (
-                <div className="flex items-center gap-1 mt-2">
+                <div className="flex items-center gap-1.5 mt-2">
                   <Badge variant={card.deltaPositive ? 'success' : 'danger'}>
                     {Number(card.delta) >= 0 ? (
-                      <ArrowUpRight size={12} />
+                      <ArrowUpRight size={10} />
                     ) : (
-                      <ArrowDownRight size={12} />
+                      <ArrowDownRight size={10} />
                     )}
                     {Math.abs(Number(card.delta))}%
                   </Badge>
@@ -86,8 +80,8 @@ export const SummaryCards = memo(function SummaryCards({ summary }: SummaryCards
                 </div>
               )}
             </div>
-            <div className={`p-2.5 rounded-xl bg-gradient-to-br ${card.gradient} shadow-sm`}>
-              <card.icon size={20} className="text-white" />
+            <div className="p-2 rounded-md bg-[var(--color-surface-secondary)]">
+              <card.icon size={18} className="text-[var(--color-text-muted)]" />
             </div>
           </div>
         </Card>
