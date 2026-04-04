@@ -33,7 +33,7 @@ const COL = {
 } as const;
 
 function getGridTemplate(isAdmin: boolean) {
-  const cols = [
+  const cols: string[] = [
     COL.date,
     COL.description,
     COL.account,

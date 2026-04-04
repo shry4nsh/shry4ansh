@@ -23,22 +23,28 @@ export const TRANSACTION_CATEGORIES: TransactionCategory[] = [
   'Others',
 ];
 
-export type TransactionStatus = 'pending' | 'cleared' | 'failed' | 'refunded';
+export type TransactionStatus = 'pending' | 'cleared' | 'failed' | 'refunded' | 'disputed';
+
+export type TransactionDirection = 'inflow' | 'outflow' | 'transfer';
+
+export type TransactionGroup = 'customer_payment' | 'vendor_payout' | 'adjustment';
 
 export interface Transaction {
   id: string;
-  date: string;        // ISO date string e.g. '2026-03-28'
-  description: string; // Merchant/Payee name
-  amount: number;      // positive value; sign inferred from type
+  date: string;              // ISO date string e.g. '2026-03-28'
+  description: string;       // Merchant/Payee name
+  amount: number;            // positive value; sign inferred from type
   type: TransactionType;
+  direction: TransactionDirection;
+  group: TransactionGroup;
   category: TransactionCategory;
-  account: string;     // e.g. 'Savings', 'Credit Card'
+  account: string;           // e.g. 'Savings', 'Credit Card'
   status: TransactionStatus;
-  tags?: string[];     // ['food', 'friends']
+  tags?: string[];           // ['food', 'friends']
   runningBalance?: number;
   memo?: string;
   reference?: string;
-  currency: string;    // 'INR'
+  currency: string;          // 'INR'
 }
 
 export interface MonthlyTrend {
@@ -74,6 +80,23 @@ export interface FilterState {
   month: string; // 'all' or '2026-01'
   account: string | 'all';
   status: TransactionStatus | 'all';
+  sortBy: 'date' | 'amount';
+  sortDir: 'asc' | 'desc';
+}
+
+/**
+ * Grid-specific filter state for the redesigned Transactions page.
+ * Manages group tabs, status chips, search, and column filters independently.
+ */
+export interface GridFilterState {
+  group: TransactionGroup | 'all';
+  status: TransactionStatus | 'all';
+  search: string;
+  type: TransactionType | 'all';
+  category: TransactionCategory | 'all';
+  account: string | 'all';
+  dateFrom: string; // ISO date or ''
+  dateTo: string;   // ISO date or ''
   sortBy: 'date' | 'amount';
   sortDir: 'asc' | 'desc';
 }

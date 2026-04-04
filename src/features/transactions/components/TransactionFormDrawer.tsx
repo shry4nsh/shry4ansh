@@ -7,7 +7,12 @@ import { Button } from '@/src/components/ui/Button';
 import { Input } from '@/src/components/ui/Input';
 import { Select } from '@/src/components/ui/Select';
 import { TRANSACTION_CATEGORIES } from '@/src/lib/types';
-import type { Transaction, TransactionType, TransactionCategory } from '@/src/lib/types';
+import type {
+  Transaction,
+  TransactionType,
+  TransactionCategory,
+  TransactionStatus,
+} from '@/src/lib/types';
 
 interface TransactionFormDrawerProps {
   open: boolean;
@@ -19,6 +24,7 @@ interface FormData {
   amount: string;
   type: TransactionType;
   category: TransactionCategory;
+  status: TransactionStatus;
   date: string;
   description: string;
   account: string;
@@ -34,10 +40,19 @@ const initialFormData: FormData = {
   amount: '',
   type: 'expense',
   category: 'Food',
+  status: 'pending',
   date: new Date().toISOString().split('T')[0],
   description: '',
   account: '',
 };
+
+const STATUS_OPTIONS: { value: TransactionStatus; label: string }[] = [
+  { value: 'pending', label: 'Pending' },
+  { value: 'cleared', label: 'Cleared' },
+  { value: 'failed', label: 'Failed' },
+  { value: 'refunded', label: 'Refunded' },
+  { value: 'disputed', label: 'Disputed' },
+];
 
 export function TransactionFormDrawer({ open, onClose, editingTransaction }: TransactionFormDrawerProps) {
   const addTransaction = useAppStore((s) => s.addTransaction);
@@ -53,6 +68,7 @@ export function TransactionFormDrawer({ open, onClose, editingTransaction }: Tra
         amount: String(editingTransaction.amount),
         type: editingTransaction.type,
         category: editingTransaction.category,
+        status: editingTransaction.status,
         date: editingTransaction.date,
         description: editingTransaction.description,
         account: editingTransaction.account || '',
@@ -98,7 +114,11 @@ export function TransactionFormDrawer({ open, onClose, editingTransaction }: Tra
       category: formData.category,
       date: formData.date,
       description: formData.description.trim(),
-      account: formData.account.trim() || undefined,
+      account: formData.account.trim() || 'Savings',
+      direction: (formData.type === 'income' ? 'inflow' : 'outflow') as 'inflow' | 'outflow',
+      group: (formData.type === 'income' ? 'customer_payment' : 'vendor_payout') as 'customer_payment' | 'vendor_payout',
+      status: formData.status,
+      currency: 'INR',
     };
 
     if (editingTransaction) {
@@ -192,6 +212,13 @@ export function TransactionFormDrawer({ open, onClose, editingTransaction }: Tra
             value={formData.category}
             onChange={(e) => setFormData((d) => ({ ...d, category: e.target.value as TransactionCategory }))}
             options={TRANSACTION_CATEGORIES.map((c) => ({ value: c, label: c }))}
+          />
+
+          <Select
+            label="Status"
+            value={formData.status}
+            onChange={(e) => setFormData((d) => ({ ...d, status: e.target.value as TransactionStatus }))}
+            options={STATUS_OPTIONS}
           />
 
           <Input

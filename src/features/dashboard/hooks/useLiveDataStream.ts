@@ -48,7 +48,11 @@ function generateRandomTransaction(): Transaction {
     amount,
     type,
     category,
-    account: randomPick(['Savings', 'Credit Card', undefined]) as string | undefined,
+    account: randomPick(['Savings', 'Credit Card', 'Wallet']),
+    direction: type === 'income' ? 'inflow' as const : 'outflow' as const,
+    group: type === 'income' ? 'customer_payment' as const : 'vendor_payout' as const,
+    status: 'pending' as const,
+    currency: 'INR',
   };
 }
 

@@ -56,17 +56,13 @@ export const useAppStore = create<AppState>((set) => ({
   addTransaction: (tx) =>
     set((state) => {
       const updated = [tx, ...state.transactions];
-      if (typeof window !== 'undefined') {
-        localStorage.setItem('finance-transactions', JSON.stringify(updated));
-      }
+      // localStorage.setItem('finance-transactions', JSON.stringify(updated));
       return { transactions: updated };
     }),
   addBatchTransactions: (txs) =>
     set((state) => {
       const updated = [...txs, ...state.transactions];
-      if (typeof window !== 'undefined') {
-        localStorage.setItem('finance-transactions', JSON.stringify(updated));
-      }
+      // localStorage.setItem('finance-transactions', JSON.stringify(updated));
       return { transactions: updated };
     }),
   updateTransaction: (id, partial) =>
@@ -74,17 +70,13 @@ export const useAppStore = create<AppState>((set) => ({
       const updated = state.transactions.map((tx) =>
         tx.id === id ? { ...tx, ...partial } : tx
       );
-      if (typeof window !== 'undefined') {
-        localStorage.setItem('finance-transactions', JSON.stringify(updated));
-      }
+      // localStorage.setItem('finance-transactions', JSON.stringify(updated));
       return { transactions: updated };
     }),
   deleteTransaction: (id) =>
     set((state) => {
       const updated = state.transactions.filter((tx) => tx.id !== id);
-      if (typeof window !== 'undefined') {
-        localStorage.setItem('finance-transactions', JSON.stringify(updated));
-      }
+      // localStorage.setItem('finance-transactions', JSON.stringify(updated));
       return { transactions: updated };
     }),
 
@@ -97,7 +89,7 @@ export const useAppStore = create<AppState>((set) => ({
   resetFilters: () => set({ filters: { ...DEFAULT_FILTERS } }),
 
   // Theme
-  darkMode: false,
+  darkMode: true,
   toggleDarkMode: () =>
     set((state) => {
       const newVal = !state.darkMode;

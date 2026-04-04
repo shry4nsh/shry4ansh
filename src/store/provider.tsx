@@ -16,12 +16,13 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
       }
 
       const savedTransactions = localStorage.getItem('finance-transactions');
-      if (savedTransactions) {
-        const parsed: Transaction[] = JSON.parse(savedTransactions);
-        if (Array.isArray(parsed) && parsed.length > 0) {
-          useAppStore.setState({ transactions: parsed });
-        }
-      }
+      // Persistence disabled to allow full dataset from JSON to load
+      // if (savedTransactions) {
+      //   const parsed: Transaction[] = JSON.parse(savedTransactions);
+      //   if (Array.isArray(parsed) && parsed.length > 0) {
+      //     useAppStore.setState({ transactions: parsed });
+      //   }
+      // }
 
       const savedDarkMode = localStorage.getItem('finance-darkMode');
       if (savedDarkMode === 'false') {

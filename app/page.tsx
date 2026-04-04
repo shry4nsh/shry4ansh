@@ -16,18 +16,24 @@ export default function DashboardPage() {
   const isAdmin = canEditTransactions(role);
 
   return (
-    <div className="space-y-6 max-w-[1400px] mx-auto">
-      {/* Live Stream Control (Admin only) */}
-      {isAdmin && (
-        <div className="flex items-center justify-between">
-          <div>
-            <p className="text-xs text-[var(--color-text-muted)]">
-              Simulate real-time WebSocket data stream with RAF-batched state updates
-            </p>
-          </div>
-          <LiveStreamControl />
+    <div className="space-y-6 max-w-[1800px] mx-auto">
+      {/* Page Header */}
+      <div className="flex items-center justify-between">
+        <div>
+          <h1 className="text-2xl font-semibold text-[var(--color-text-primary)]">
+            Financial Overview
+          </h1>
+          <p className="text-sm text-[var(--color-text-muted)] mt-1">
+            {new Date().toLocaleDateString('en-US', {
+              weekday: 'long',
+              year: 'numeric',
+              month: 'long',
+              day: 'numeric',
+            })}
+          </p>
         </div>
-      )}
+        {isAdmin && <LiveStreamControl />}
+      </div>
 
       {/* Summary Cards */}
       <SummaryCards summary={summary} />
