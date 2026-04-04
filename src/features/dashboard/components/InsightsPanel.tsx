@@ -1,116 +1,136 @@
 'use client';
 
-import { memo } from 'react';
-import {
-  TrendingUp,
-  TrendingDown,
-  ArrowUpRight,
-  ArrowDownRight,
-  PiggyBank,
-  Calculator,
-  Minus,
-  Lightbulb,
-} from 'lucide-react';
-import { Card, CardHeader, CardTitle } from '@/src/components/ui/Card';
-import type { Insight } from '@/src/lib/types';
+import { useMemo, useState } from 'react';
+import { Settings2, Zap, ArrowUpRight, Percent, ShoppingBag, Wallet } from 'lucide-react';
+import { useAppStore } from '@/src/store';
+import { formatCurrency } from '@/src/lib/mockData';
+import { 
+  getHighestSpendingCategory, 
+  getMonthlyComparison, 
+  getSavingsRate, 
+  getLargestExpense 
+} from '@/src/lib/insights';
+import { InsightCard } from './InsightCard';
+import { InsightsConfigForm } from './InsightsConfigForm';
 
-interface InsightsPanelProps {
-  insights: Insight[];
-}
+/**
+ * InsightsPanel
+ * Main dashboard component that derives financial observations
+ * and displays them in a grid.
+ * 
+ * Supports:
+ * - Role-based configuration (Admin only)
+ * - Toggleable insight tiles
+ * - Configurable comparison modes
+ */
+export function InsightsPanel() {
+  const { transactions, role, insightsConfig } = useAppStore();
+  const [showConfig, setShowConfig] = useState(false);
 
-const iconMap: Record<string, React.ElementType> = {
-  TrendingUp,
-  TrendingDown,
-  ArrowUpRight,
-  ArrowDownRight,
-  PiggyBank,
-  Calculator,
-  Minus,
-};
+  // Derived Insights - Memoized for performance
+  const insights = useMemo(() => {
+    if (transactions.length === 0) return null;
 
-const trendColors: Record<string, string> = {
-  up: 'text-[var(--color-danger-600)] dark:text-[var(--color-danger-500)]',
-  down: 'text-[var(--color-success-600)] dark:text-[var(--color-success-500)]',
-  stable: 'text-[var(--color-text-muted)]',
-};
+    return {
+      topCategory: getHighestSpendingCategory(transactions),
+      comparison: getMonthlyComparison(transactions),
+      savings: getSavingsRate(transactions),
+      largest: getLargestExpense(transactions),
+    };
+  }, [transactions]);
 
-const trendBg: Record<string, string> = {
-  up: 'bg-[var(--color-danger-50)] dark:bg-[var(--color-danger-500)]/10',
-  down: 'bg-[var(--color-success-50)] dark:bg-[var(--color-success-500)]/10',
-  stable: 'bg-slate-100 dark:bg-slate-800',
-};
-
-export const InsightsPanel = memo(function InsightsPanel({ insights }: InsightsPanelProps) {
-  if (insights.length === 0) {
+  if (!insights) {
     return (
-      <Card className="animate-fade-in stagger-4">
-        <CardHeader>
-          <CardTitle>Insights</CardTitle>
-        </CardHeader>
-        <div className="text-center py-6">
-          <Lightbulb size={32} className="mx-auto mb-2 text-[var(--color-text-muted)]" />
-          <p className="text-sm text-[var(--color-text-secondary)]">
-            Not enough history yet to compute insights.
-          </p>
-          <p className="text-xs text-[var(--color-text-muted)] mt-1">
-            Add more transactions to unlock insights.
-          </p>
+      <div className="p-8 text-center bg-[var(--color-surface)] border border-dashed border-[var(--color-border)] rounded-2xl">
+        <div className="flex justify-center mb-4 text-[var(--color-text-muted)]">
+          <Zap size={32} strokeWidth={1.5} />
         </div>
-      </Card>
+        <h3 className="text-sm font-semibold text-[var(--color-text-primary)]">
+          Waiting for Insights
+        </h3>
+        <p className="text-xs text-[var(--color-text-muted)] mt-1">
+          Add more transactions to unlock meaningful financial patterns.
+        </p>
+      </div>
     );
   }
 
+  const isAdmin = role === 'admin';
+
   return (
-    <Card className="animate-fade-in stagger-4">
-      <CardHeader>
-        <CardTitle>Insights</CardTitle>
-        <Lightbulb size={16} className="text-[var(--color-warning-500)]" />
-      </CardHeader>
-      <div className="space-y-3">
-        {insights.map((insight) => {
-          const Icon = iconMap[insight.icon] || TrendingUp;
-          const trend = insight.trend || 'stable';
+    <div className="flex flex-col gap-4">
+      <div className="flex items-center justify-between relative px-2">
+        <h2 className="text-[12px] font-bold text-[var(--color-text-muted)] uppercase tracking-widest flex items-center gap-2">
+          <Zap size={14} className="text-amber-500 fill-amber-500" />
+          Financial Insights
+        </h2>
+        
+        {isAdmin && (
+          <button 
+            onClick={() => setShowConfig(!showConfig)}
+            className={`p-1.5 rounded-lg border transition-all cursor-pointer ${
+              showConfig 
+                ? 'bg-blue-500/10 border-blue-500/30 text-blue-600' 
+                : 'bg-[var(--color-surface)] border-[var(--color-border)] text-[var(--color-text-muted)] hover:text-[var(--color-text-primary)] hover:border-[var(--color-text-secondary)]'
+            }`}
+          >
+            <Settings2 size={16} />
+          </button>
+        )}
 
-          // For top-spending and savings-rate, flip the color logic
-          const colorClass = insight.id === 'top-spending'
-            ? trendColors['up']
-            : insight.id === 'savings-rate'
-              ? (insight.trend === 'up' ? 'text-[var(--color-success-600)] dark:text-[var(--color-success-500)]' : trendColors[trend])
-              : insight.id === 'expense-change'
-                ? trendColors[trend]
-                : trendColors['stable'];
-
-          const bgClass = insight.id === 'top-spending'
-            ? trendBg['up']
-            : insight.id === 'savings-rate'
-              ? (insight.trend === 'up' ? 'bg-[var(--color-success-50)] dark:bg-[var(--color-success-500)]/10' : trendBg[trend])
-              : insight.id === 'expense-change'
-                ? trendBg[trend]
-                : trendBg['stable'];
-
-          return (
-            <div
-              key={insight.id}
-              className="flex items-center gap-3 p-3 rounded-lg bg-[var(--color-surface-secondary)] transition-colors hover:bg-[var(--color-border-subtle)]"
-            >
-              <div className={`p-2 rounded-lg ${bgClass}`}>
-                <Icon size={16} className={colorClass} />
-              </div>
-              <div className="flex-1 min-w-0">
-                <p className="text-xs text-[var(--color-text-muted)]">{insight.label}</p>
-                <p className="text-sm font-semibold text-[var(--color-text-primary)]">
-                  {insight.value}
-                </p>
-              </div>
-              {insight.trendValue && (
-                <span className={`text-[10px] font-medium ${colorClass}`}>
-                  {insight.trendValue}
-                </span>
-              )}
-            </div>
-          );
-        })}
+        {showConfig && isAdmin && <InsightsConfigForm onClose={() => setShowConfig(false)} />}
       </div>
-    </Card>
+
+      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
+        {/* Top Category Insight */}
+        {insightsConfig.showTopCategory && insights.topCategory && (
+          <InsightCard 
+            title="Top Category"
+            value={insights.topCategory.category}
+            subtitle={`${insights.topCategory.percentage.toFixed(0)}% of your spending`}
+            trend="up"
+            trendLabel={formatCurrency(insights.topCategory.amount)}
+            icon={ShoppingBag}
+            color="blue"
+          />
+        )}
+
+        {/* Monthly Comparison Insight */}
+        {insightsConfig.showMonthlyComparison && insights.comparison && (
+          <InsightCard 
+            title="Monthly Expenses"
+            value={formatCurrency(insights.comparison.currentExpenses)}
+            subtitle={`${insights.comparison.deltaPercent > 0 ? '+' : ''}${insights.comparison.deltaPercent.toFixed(1)}% vs last month`}
+            trend={insights.comparison.direction}
+            trendLabel={formatCurrency(Math.abs(insights.comparison.deltaAmount))}
+            icon={ArrowUpRight}
+            color={insights.comparison.direction === 'up' ? 'red' : 'green'}
+          />
+        )}
+
+        {/* Savings Rate Insight */}
+        {insightsConfig.showSavingsRate && insights.savings && (
+          <InsightCard 
+            title="Savings Rate"
+            value={`${insights.savings.savingsRate.toFixed(1)}%`}
+            subtitle={`Saved ${formatCurrency(insights.savings.savings)} this period`}
+            icon={Wallet}
+            color="green"
+            progress={insights.savings.savingsRate}
+          />
+        )}
+
+        {/* Largest Expense Insight */}
+        {insightsConfig.showLargestExpense && insights.largest && (
+          <InsightCard 
+            title="Largest Expense"
+            value={formatCurrency(insights.largest.amount)}
+            subtitle={`${insights.largest.description} · ${insights.largest.category}`}
+            icon={ShoppingBag}
+            color="gray"
+          />
+        )}
+      </div>
+    </div>
   );
-});
+}

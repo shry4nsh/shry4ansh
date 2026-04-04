@@ -34,10 +34,10 @@ export function Sidebar({ open, onClose }: SidebarProps) {
       <div className="flex items-center justify-between h-[var(--topbar-height)] px-4 border-b border-[var(--color-border)]">
         <Link href="/" className="flex items-center gap-2 group" onClick={onClose}>
           <div className="w-7 h-7 rounded-md bg-[var(--color-text-primary)] flex items-center justify-center group-hover:opacity-80 transition-opacity">
-            <TrendingUp size={15} className="text-[var(--color-text-inverse)]" />
+            <TrendingUp size={15} className="text-[var(--color-surface)]" />
           </div>
           <span className="text-[17px] font-semibold text-[var(--color-text-primary)] tracking-tight">
-            Zrvn<span className="text-[var(--color-primary-500)]">Fi</span>
+            Zorvyn<span className="text-[var(--color-primary-500)]">Fi</span>
           </span>
         </Link>
         <button

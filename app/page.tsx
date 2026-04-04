@@ -11,7 +11,7 @@ import { useAppStore } from '@/src/store';
 import { canEditTransactions } from '@/src/lib/rbac';
 
 export default function DashboardPage() {
-  const { transactions, summary, insights } = useTransactions();
+  const { transactions, summary } = useTransactions();
   const role = useAppStore((s) => s.role);
   const isAdmin = canEditTransactions(role);
 
@@ -38,6 +38,9 @@ export default function DashboardPage() {
       {/* Summary Cards */}
       <SummaryCards summary={summary} />
 
+      {/* Modern Insights Section (Full Width) */}
+      <InsightsPanel />
+
       {/* Charts Row */}
       <div className="grid grid-cols-1 xl:grid-cols-3 gap-6">
         <div className="xl:col-span-2">
@@ -48,14 +51,9 @@ export default function DashboardPage() {
         </div>
       </div>
 
-      {/* Insights + Recent Transactions */}
-      <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-        <div className="lg:col-span-2">
-          <RecentTransactions transactions={transactions} />
-        </div>
-        <div>
-          <InsightsPanel insights={insights} />
-        </div>
+      {/* Recent Transactions */}
+      <div className="grid grid-cols-1 gap-6">
+        <RecentTransactions transactions={transactions} />
       </div>
     </div>
   );

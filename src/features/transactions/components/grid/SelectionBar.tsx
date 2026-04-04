@@ -52,6 +52,20 @@ export function SelectionBar({
 }: SelectionBarProps) {
   const [dropdownOpen, setDropdownOpen] = useState(false);
   const dropdownRef = useRef<HTMLDivElement>(null);
+  
+  // Local state for "staged" date filtering
+  const [tempDateFrom, setTempDateFrom] = useState(filters.dateFrom);
+  const [tempDateTo, setTempDateTo] = useState(filters.dateTo);
+
+  // Sync back if filters are cleared from outside
+  useEffect(() => {
+    setTempDateFrom(filters.dateFrom);
+    setTempDateTo(filters.dateTo);
+  }, [filters.dateFrom, filters.dateTo]);
+
+  const handleApplyDate = () => {
+    onFilterChange({ dateFrom: tempDateFrom, dateTo: tempDateTo });
+  };
 
   const hasActiveFilters =
     filters.search !== '' ||
@@ -237,32 +251,47 @@ export function SelectionBar({
             ))}
           </select>
 
-          {/* Date range */}
-          <input
-            type="date"
-            value={filters.dateFrom}
-            onChange={(e) => onFilterChange({ dateFrom: e.target.value })}
-            className="px-2.5 py-[6px] text-[12px] bg-[var(--color-surface)] border border-[var(--color-border)] rounded-[var(--radius-input)] text-[var(--color-text-primary)] cursor-pointer focus:outline-none focus:ring-2 focus:ring-[#16a34a]/20 focus:border-[#16a34a]"
-          />
-          <span className="text-[11px] text-[var(--color-text-muted)]">—</span>
-          <input
-            type="date"
-            value={filters.dateTo}
-            onChange={(e) => onFilterChange({ dateTo: e.target.value })}
-            className="px-2.5 py-[6px] text-[12px] bg-[var(--color-surface)] border border-[var(--color-border)] rounded-[var(--radius-input)] text-[var(--color-text-primary)] cursor-pointer focus:outline-none focus:ring-2 focus:ring-[#16a34a]/20 focus:border-[#16a34a]"
-          />
+          {/* Date range with Apply button */}
+          <div className="flex items-center gap-1.5 px-2 py-0.5 border border-[var(--color-border)] rounded-[var(--radius-input)] bg-[var(--color-surface)]">
+            <input
+              type="date"
+              value={tempDateFrom}
+              onChange={(e) => setTempDateFrom(e.target.value)}
+              className="bg-transparent text-[12px] text-[var(--color-text-primary)] outline-none border-none cursor-pointer p-1"
+            />
+            <span className="text-[11px] text-[var(--color-text-muted)]">—</span>
+            <input
+              type="date"
+              value={tempDateTo}
+              onChange={(e) => setTempDateTo(e.target.value)}
+              className="bg-transparent text-[12px] text-[var(--color-text-primary)] outline-none border-none cursor-pointer p-1"
+            />
+            <button
+              onClick={handleApplyDate}
+              disabled={!tempDateFrom || !tempDateTo}
+              className={`
+                ml-1 p-1 rounded transition-colors cursor-pointer
+                ${tempDateFrom && tempDateTo 
+                  ? 'bg-[#16a34a] text-white hover:bg-[#15803d]' 
+                  : 'bg-[var(--color-surface-secondary)] text-[var(--color-text-muted)] opacity-50 cursor-not-allowed'}
+              `}
+              title="Apply Date Range"
+            >
+              <CheckCircle size={14} />
+            </button>
+          </div>
 
           {/* Clear Filters */}
           {hasActiveFilters && (
             <button
               onClick={onClearFilters}
               className="
-                flex items-center gap-1 px-2.5 py-[6px]
-                text-[11px] font-medium
-                text-[var(--color-text-muted)] hover:text-[var(--color-text-primary)]
-                border border-[var(--color-border)] rounded-[var(--radius-input)]
-                hover:bg-[var(--color-surface-secondary)]
-                transition-colors cursor-pointer
+                flex items-center gap-1.5 px-3 py-[6px]
+                text-[11px] font-bold uppercase tracking-wider
+                bg-emerald-500/10 text-emerald-600 dark:text-emerald-400
+                border border-emerald-500/30 rounded-[var(--radius-input)]
+                hover:bg-emerald-500/20
+                transition-all cursor-pointer animate-fade-in
               "
             >
               <RotateCcw size={11} />
@@ -270,16 +299,6 @@ export function SelectionBar({
             </button>
           )}
         </div>
-      </div>
-
-      {/* Showing count */}
-      <div className="px-4 pb-2 -mt-1">
-        <p className="text-[11px] text-[var(--color-text-muted)]">
-          Showing{' '}
-          <span className="font-medium text-[var(--color-text-secondary)]">{filteredCount}</span> of{' '}
-          <span className="font-medium text-[var(--color-text-secondary)]">{totalCount}</span>{' '}
-          transactions
-        </p>
       </div>
     </div>
   );

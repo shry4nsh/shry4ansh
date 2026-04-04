@@ -87,55 +87,57 @@ export default function TransactionsPage() {
    * getFilteredTransactions – applies group, status, and all column filters.
    * This is a pure derivation and can easily move to a server-side query.
    */
-  const filteredTransactions = useMemo(() => {
-    let result = [...allTransactions];
-
-    // 1. Group tab
-    if (filters.group !== 'all') {
-      result = result.filter((tx) => tx.group === filters.group);
-    }
-
-    // 2. Status chip
-    if (filters.status !== 'all') {
-      result = result.filter((tx) => tx.status === filters.status);
-    }
-
-    // 3. Search
+  // ── Derived: Multi-stage Filtering for Dynamic Counts ────────────────────
+  /**
+   * We apply filters in stages so that tabs and chips can show counts 
+   * based on the CURRENT search/account/category/date selection.
+   */
+  
+  // Stage 1: Column Filters (Search, Account, Category, Date, Type)
+  const columnFilteredTransactions = useMemo(() => {
+    let res = [...allTransactions];
+    
+    // Search
     if (filters.search) {
       const q = filters.search.toLowerCase();
-      result = result.filter(
-        (tx) =>
-          tx.description.toLowerCase().includes(q) ||
-          tx.category.toLowerCase().includes(q) ||
-          (tx.memo && tx.memo.toLowerCase().includes(q)) ||
-          (tx.reference && tx.reference.toLowerCase().includes(q))
+      res = res.filter(tx => 
+        tx.description.toLowerCase().includes(q) || 
+        tx.category.toLowerCase().includes(q)
       );
     }
+    // Type
+    if (filters.type !== 'all') res = res.filter(tx => tx.type === filters.type);
+    // Category
+    if (filters.category !== 'all') res = res.filter(tx => tx.category === filters.category);
+    // Account
+    if (filters.account !== 'all') res = res.filter(tx => tx.account === filters.account);
+    // Date
+    if (filters.dateFrom && filters.dateTo) {
+      res = res.filter(tx => tx.date >= filters.dateFrom && tx.date <= filters.dateTo);
+    }
+    return res;
+  }, [allTransactions, filters.search, filters.type, filters.category, filters.account, filters.dateFrom, filters.dateTo]);
 
-    // 4. Type
-    if (filters.type !== 'all') {
-      result = result.filter((tx) => tx.type === filters.type);
+  // Stage 2: Transactions for Group Tabs (Show counts based on Status + Columns)
+  const transactionsForGroupTabs = useMemo(() => {
+    if (filters.status === 'all') return columnFilteredTransactions;
+    return columnFilteredTransactions.filter(tx => tx.status === filters.status);
+  }, [columnFilteredTransactions, filters.status]);
+
+  // Stage 3: Transactions for Status Chips (Show counts based on Group + Columns)
+  const transactionsForStatusChips = useMemo(() => {
+    if (filters.group === 'all') return columnFilteredTransactions;
+    return columnFilteredTransactions.filter(tx => tx.group === filters.group);
+  }, [columnFilteredTransactions, filters.group]);
+
+  // Stage 4: Final Filtered List (Columns + Group + Status)
+  const filteredTransactions = useMemo(() => {
+    let result = transactionsForStatusChips;
+    if (filters.status !== 'all') {
+      result = result.filter(tx => tx.status === filters.status);
     }
 
-    // 5. Category
-    if (filters.category !== 'all') {
-      result = result.filter((tx) => tx.category === filters.category);
-    }
-
-    // 6. Account
-    if (filters.account !== 'all') {
-      result = result.filter((tx) => tx.account === filters.account);
-    }
-
-    // 7. Date range
-    if (filters.dateFrom) {
-      result = result.filter((tx) => tx.date >= filters.dateFrom);
-    }
-    if (filters.dateTo) {
-      result = result.filter((tx) => tx.date <= filters.dateTo);
-    }
-
-    // 8. Sort
+    // Sort the final result
     result.sort((a, b) => {
       let cmp = 0;
       if (filters.sortBy === 'date') {
@@ -147,7 +149,7 @@ export default function TransactionsPage() {
     });
 
     return result;
-  }, [allTransactions, filters]);
+  }, [transactionsForStatusChips, filters.status, filters.sortBy, filters.sortDir]);
 
   // ── Derived: paginated slice ────────────────────────────────────────────
   const paginatedTransactions = useMemo(() => {
@@ -265,7 +267,7 @@ export default function TransactionsPage() {
         <GroupTabs
           activeGroup={filters.group}
           onGroupChange={handleGroupChange}
-          transactions={allTransactions}
+          transactions={transactionsForGroupTabs}
         />
 
         {/* 2. Status Chips */}
@@ -274,7 +276,7 @@ export default function TransactionsPage() {
             group={filters.group}
             activeStatus={filters.status}
             onStatusChange={handleStatusChange}
-            transactions={allTransactions}
+            transactions={transactionsForStatusChips}
           />
         </div>
 

@@ -109,3 +109,14 @@ export interface Insight {
   trendValue?: string;
   icon: string; // lucide icon name
 }
+
+export type ComparisonMode = 'month_over_month' | 'yoy_stub';
+
+export interface InsightsConfig {
+  comparisonMode: ComparisonMode;
+  showSavingsRate: boolean;
+  showLargestExpense: boolean;
+  showTopCategory: boolean;
+  showMonthlyComparison: boolean;
+}
+

@@ -1,7 +1,5 @@
-'use client';
-
 import { create } from 'zustand';
-import type { Role, Transaction, FilterState } from '@/src/lib/types';
+import type { Role, Transaction, FilterState, InsightsConfig } from '@/src/lib/types';
 import { MOCK_TRANSACTIONS } from '@/src/lib/mockData';
 
 interface AppState {
@@ -21,6 +19,10 @@ interface AppState {
   setFilters: (partial: Partial<FilterState>) => void;
   resetFilters: () => void;
 
+  // Insights Config
+  insightsConfig: InsightsConfig;
+  setInsightsConfig: (config: Partial<InsightsConfig>) => void;
+
   // Theme
   darkMode: boolean;
   toggleDarkMode: () => void;
@@ -39,6 +41,14 @@ const DEFAULT_FILTERS: FilterState = {
   status: 'all',
   sortBy: 'date',
   sortDir: 'desc',
+};
+
+const DEFAULT_INSIGHTS_CONFIG: InsightsConfig = {
+  comparisonMode: 'month_over_month',
+  showSavingsRate: true,
+  showLargestExpense: true,
+  showTopCategory: true,
+  showMonthlyComparison: true,
 };
 
 export const useAppStore = create<AppState>((set) => ({
@@ -87,6 +97,13 @@ export const useAppStore = create<AppState>((set) => ({
       filters: { ...state.filters, ...partial },
     })),
   resetFilters: () => set({ filters: { ...DEFAULT_FILTERS } }),
+
+  // Insights
+  insightsConfig: { ...DEFAULT_INSIGHTS_CONFIG },
+  setInsightsConfig: (partial) =>
+    set((state) => ({
+      insightsConfig: { ...state.insightsConfig, ...partial },
+    })),
 
   // Theme
   darkMode: true,
