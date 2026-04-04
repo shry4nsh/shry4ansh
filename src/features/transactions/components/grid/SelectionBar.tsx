@@ -32,6 +32,7 @@ const BULK_ACTIONS = [
   { key: 'mark_cleared', label: 'Mark as Cleared', icon: CheckCircle },
   { key: 'mark_pending', label: 'Mark as Pending', icon: Clock },
   { key: 'export_csv', label: 'Export Selected as CSV', icon: Download },
+  { key: 'export_json', label: 'Export Selected as JSON', icon: Download },
 ];
 
 const SELECT_CLASS =

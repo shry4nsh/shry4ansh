@@ -223,6 +223,17 @@ export default function TransactionsPage() {
         link.click();
         URL.revokeObjectURL(url);
         setSelectedIds(new Set());
+      } else if (action === 'export_json') {
+        const selected = allTransactions.filter((tx) => selectedIds.has(tx.id));
+        const json = JSON.stringify(selected, null, 2);
+        const blob = new Blob([json], { type: 'application/json' });
+        const url = URL.createObjectURL(blob);
+        const link = document.createElement('a');
+        link.href = url;
+        link.download = `transactions_${new Date().toISOString().split('T')[0]}.json`;
+        link.click();
+        URL.revokeObjectURL(url);
+        setSelectedIds(new Set());
       }
     },
     [selectedIds, allTransactions, updateTransaction]
